@@ -1,0 +1,211 @@
+#!/usr/bin/python3 -I
+"""Office model catalog, separately for each founder."""
+
+import fcntl
+import json
+import os
+from pathlib import Path
+import pwd
+import re
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+
+ACCOUNT = pwd.getpwuid(os.getuid())
+HOME = Path(ACCOUNT.pw_dir)
+CACHE = HOME / ".cache/office-models"
+FILE = CACHE / "catalog.json"
+BASE = Path(__file__).resolve().parent
+if ACCOUNT.pw_name not in ("ai-first", "ai-second") or HOME != Path.home():
+    raise PermissionError("wrong_account")
+GUIDE = {
+    "luna": "Извлечение, сверка по готовым правилам. Сложные противоречия передать на разбор.",
+    "sol": "Рабочий анализ, код, независимая проверка. Межотраслевые решения передать руководителю.",
+    "terra": "Снимки интерфейсов, визуальные связи. Для чистого текста и сводных решений предпочтительны другие профили.",
+    "astra": "Руководство, сложные зависимости. Не расходовать на массовые однотипные операции.",
+}
+CLASSES = {
+    "routine": "luna",
+    "standard": "sol",
+    "visual": "terra",
+    "lead": "astra",
+    "complex": "astra",
+}
+
+
+def query():
+    with subprocess.Popen(
+        [str(HOME / ".local/bin/codex"), "app-server"],
+        cwd="/",
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+    ) as p:
+
+        def send(obj):
+            p.stdin.write(json.dumps(obj) + "\n")
+            p.stdin.flush()
+
+        def rpc(method, params, key):
+            send(dict(method=method, params=params, id=key))
+            for line in p.stdout:
+                msg = json.loads(line)
+                if msg.get("id") == key:
+                    return msg["result"]
+            raise RuntimeError("no_catalog")
+
+        try:
+            rpc(
+                "initialize",
+                dict(
+                    clientInfo=dict(name="office_catalog", version="1"),
+                    capabilities=dict(experimentalApi=True),
+                ),
+                1,
+            )
+            send(dict(method="initialized"))
+            models = {}
+            cursor = None
+            for key in range(2, 22):
+                page = rpc(
+                    "model/list",
+                    dict(includeHidden=False, limit=100, cursor=cursor),
+                    key,
+                )
+                for item in page["data"]:
+                    name = item["model"]
+                    if item.get("hidden") or not re.fullmatch(
+                        r"[a-zA-Z0-9._-]{1,100}", name
+                    ):
+                        continue
+                    match = re.fullmatch(
+                        r"gpt-(\d+)(?:\.(\d+))?-(astra|sol|terra|luna)", name
+                    )
+                    family = match[3] if match else "manual"
+                    models[name] = dict(
+                        family=family,
+                        version=[int(match[1]), int(match[2] or 0)] if match else [],
+                        description=item.get("description", ""),
+                        efforts=[
+                            v["reasoningEffort"]
+                            for v in item["supportedReasoningEfforts"]
+                        ],
+                        inputs=item.get("inputModalities", []),
+                        guidance=GUIDE.get(
+                            family, "Профиль неизвестен. Сначала отдельная проверка."
+                        ),
+                    )
+                cursor = page.get("nextCursor")
+                if not cursor:
+                    break
+            if cursor or not models:
+                raise ValueError("incomplete_catalog")
+            return dict(
+                updated=int(time.time()), account=ACCOUNT.pw_name, models=models
+            )
+        finally:
+            p.stdin.close()
+            try:
+                p.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                p.kill()
+
+
+def catalog(force=False):
+    CACHE.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (CACHE / "lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            old = json.loads(FILE.read_text())
+            if (
+                not force
+                and old["account"] == ACCOUNT.pw_name
+                and 0 <= time.time() - old["updated"] < 86400
+            ):
+                return old
+        except (FileNotFoundError, ValueError, KeyError):
+            pass
+        subprocess.run([str(BASE / "office-models"), "_fetch"], check=True, timeout=40)
+        return json.loads(FILE.read_text())
+
+
+def pick(request, data=None):
+    if not isinstance(request, dict) or request.keys() - {
+        "code",
+        "task_class",
+        "model",
+        "reason",
+    }:
+        raise ValueError("routing_fields")
+    code = request.get("code")
+    if code is not None and code not in json.loads(
+        (BASE / "profiles.json").read_text()
+    ):
+        raise ValueError("unknown_employee")
+    boss = bool(code and "-" not in code)
+    task = request.get("task_class", "lead" if boss else "standard")
+    reason = request.get("reason", "")
+    if task not in CLASSES or (task == "lead" and not boss):
+        raise ValueError("invalid_class")
+    if (
+        not isinstance(reason, str)
+        or len(reason) > 300
+        or (reason and not reason.isprintable())
+    ):
+        raise ValueError("reason")
+    data = data or catalog()
+    models = data["models"]
+    if "model" in request:
+        name = request["model"]
+        if name not in models:
+            raise ValueError("unknown_model")
+        if "task_class" not in request:
+            task = dict(
+                luna="routine",
+                terra="visual",
+                sol="standard",
+                astra="lead" if boss else "complex",
+            ).get(models[name]["family"], "standard")
+    else:
+        matches = [k for k, v in models.items() if v["family"] == CLASSES[task]]
+        if not matches:
+            raise ValueError("family_unavailable")
+        name = max(matches, key=lambda k: models[k]["version"])
+    info = models[name]
+    if info["family"] != CLASSES[task] or (
+        task == "visual" and "image" not in info["inputs"]
+    ):
+        raise ValueError("incompatible_model")
+    if (task == "complex" or "model" in request) and len(reason.strip()) < 10:
+        raise ValueError("justification_required")
+    effort = "low" if task == "routine" else "medium"
+    if effort not in info["efforts"]:
+        raise ValueError("effort_unavailable")
+    return dict(
+        code=code,
+        model=name,
+        effort=effort,
+        task_class=task,
+        reason=reason or info["guidance"],
+        catalog_time=data["updated"],
+    )
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) == 2 else "list"
+    if cmd == "_fetch":
+        signal.alarm(32)
+        result = query()
+        with tempfile.NamedTemporaryFile("w", dir=CACHE, delete=False) as f:
+            json.dump(result, f)
+        os.replace(f.name, FILE)
+    elif cmd in ("list", "refresh", "pick"):
+        result = (
+            pick(json.load(sys.stdin)) if cmd == "pick" else catalog(cmd == "refresh")
+        )
+        print(json.dumps(result, ensure_ascii=False))
+    else:
+        raise ValueError("usage")

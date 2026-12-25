@@ -1,0 +1,175 @@
+#!/usr/bin/python3 -I
+"""Start a new Office chat with the account's configured permissions. Never resume or approve."""
+
+import json
+import os
+from pathlib import Path
+import pwd
+import runpy
+import signal
+import subprocess
+import sys
+import uuid
+
+ROOT = "/srv/ai-office/Компания"
+
+
+def require(ok, reason):
+    if not ok:
+        raise RuntimeError(reason)
+
+
+def check_launch(result):
+    thread = result["thread"]
+    require(thread["cwd"] == ROOT, "unexpected_workspace")
+    require(result["sandbox"]["type"] == "workspaceWrite", "unexpected_sandbox")
+    require(result["approvalPolicy"] == "on-request", "approval_policy_changed")
+    return str(uuid.UUID(thread["id"]))
+
+
+def run(mode):
+    account = pwd.getpwuid(os.getuid())
+    require(account.pw_name in ("ai-first", "ai-second"), "unknown_user")
+    home = Path(account.pw_dir)
+    require(Path.home() == home, "wrong_home")
+    request = {}
+    if mode == "start":
+        request = json.loads(sys.stdin.read(40000))
+        require(
+            isinstance(request, dict) and {"title", "prompt"} <= request.keys(),
+            "fields",
+        )
+        title, prompt = request.pop("title"), request.pop("prompt")
+        require(
+            isinstance(title, str)
+            and title.isprintable()
+            and 1 <= len(title.strip()) <= 160,
+            "title",
+        )
+        require(isinstance(prompt, str) and 1 <= len(prompt.strip()) <= 24000, "prompt")
+    else:
+        title = "Office · проверка запуска"
+        prompt = "Проверка режима. Без вызова инструментов и без изменений ответь только OFFICE_READY."
+    if mode != "start" and len(sys.argv) == 3:
+        request["task_class"] = sys.argv[2]
+    route = runpy.run_path(str(Path(__file__).resolve().with_name("office-models")))[
+        "pick"
+    ](request)
+    proc = subprocess.Popen(
+        [str(home / ".local/bin/codex"), "app-server"],
+        cwd=ROOT,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        stderr=subprocess.DEVNULL,
+    )
+
+    def send(msg):
+        proc.stdin.write(json.dumps(msg) + "\n")
+        proc.stdin.flush()
+
+    def receive():
+        row = proc.stdout.readline()
+        require(row, "server_ended")
+        obj = json.loads(row)
+        require(not ("id" in obj and "method" in obj), "interactive_request")
+        require(obj.get("method") != "model/rerouted", "model_rerouted")
+        return obj
+
+    def ask(name, params, key):
+        send(dict(id=key, method=name, params=params))
+        while True:
+            msg = receive()
+            if msg.get("id") == key:
+                require("result" in msg, "rpc_error_" + name)
+                return msg["result"]
+
+    def timeout(*_):
+        raise TimeoutError("deadline")
+
+    signal.signal(signal.SIGALRM, timeout)
+    signal.alarm(90)
+    try:
+        ask(
+            "initialize",
+            dict(
+                clientInfo=dict(name="office_chat", version="1"),
+                capabilities=dict(experimentalApi=True),
+            ),
+            1,
+        )
+        send({"method": "initialized"})
+        reply = ask(
+            "thread/start",
+            dict(
+                cwd=ROOT, sandbox="workspace-write", approvalPolicy="on-request",
+                model=route["model"],
+                config={"model_reasoning_effort": route["effort"]},
+                ephemeral=mode != "start",
+            ),
+            2,
+        )
+        require(reply["model"] == route["model"], "model_mismatch")
+        ident = check_launch(reply)
+        require(reply["thread"]["ephemeral"] == (mode != "start"), "persistence")
+        print(
+            json.dumps(
+                dict(
+                    id=ident,
+                    routing=route,
+                    mode=mode,
+                    sandbox=reply["sandbox"]["type"],
+                    approval=reply["approvalPolicy"],
+                )
+            ),
+            flush=True,
+        )
+        if mode == "check":
+            return
+        if mode == "start":
+            ask("thread/name/set", dict(threadId=ident, name=title), 3)
+        ask(
+            "turn/start",
+            dict(
+                threadId=ident,
+                effort=route["effort"],
+                input=[dict(type="text", text=prompt)],
+            ),
+            4,
+        )
+        if mode == "start":
+            signal.alarm(0)
+        ready = False
+        while True:
+            msg = receive()
+            params = msg.get("params", {})
+            if params.get("threadId") != ident:
+                continue
+            if msg.get("method") == "item/completed":
+                item = params["item"]
+                if item["type"] == "agentMessage":
+                    ready = item["text"].strip() == "OFFICE_READY"
+            if msg.get("method") == "turn/completed":
+                require(params["turn"]["status"] == "completed", "incomplete_turn")
+                if mode == "probe":
+                    require(ready, "probe_failed")
+                print("completed", ident, flush=True)
+                return
+    finally:
+        signal.alarm(0)
+        proc.stdin.close()
+        try:
+            proc.wait(timeout=8)
+        except subprocess.TimeoutExpired:
+            proc.terminate()
+            proc.wait(timeout=5)
+
+
+if __name__ == "__main__":
+    require(
+        (len(sys.argv) == 2 or (len(sys.argv) == 3 and sys.argv[1] != "start"))
+        and sys.argv[1] in ("check", "probe", "start"),
+        "usage",
+    )
+    run(sys.argv[1])

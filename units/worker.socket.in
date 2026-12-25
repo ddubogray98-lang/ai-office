@@ -1,0 +1,15 @@
+[Unit]
+Description=AI Office @ROLE@ @MODE@ job socket
+RequiresMountsFor=/srv/ai-office
+
+[Socket]
+ListenStream=/run/office-@ROLE@-@MODE@.sock
+Accept=yes
+SocketUser=root
+SocketGroup=ai-docs
+SocketMode=0660
+MaxConnections=4
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

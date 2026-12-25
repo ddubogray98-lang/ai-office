@@ -1,0 +1,27 @@
+[Unit]
+Description=AI Office immutable document snapshots
+Requires=vault6.socket
+After=vault6.socket
+
+[Service]
+Type=simple
+User=ai-vault
+Group=ai-docs
+UMask=0027
+ExecStart=/usr/bin/python3 -I -B /srv/ai-office/documents-v1/vault6.py
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/ai-office/document-store
+RestrictAddressFamilies=AF_UNIX
+RestrictSUIDSGID=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+MemoryMax=256M
+TasksMax=12
+Restart=on-failure

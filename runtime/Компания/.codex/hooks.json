@@ -1,0 +1,73 @@
+{
+  "description": "Компания — память проекта, сверка итогов и регистрация изменений Git",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/srv/ai-office/mcp-v1/venv/bin/python -I /srv/ai-office/hooks-v1/memory41.py",
+            "timeout": 25
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/srv/ai-office/mcp-v1/venv/bin/python -I /srv/ai-office/hooks-v1/memory41.py",
+            "timeout": 25
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/srv/ai-office/mcp-v1/venv/bin/python -I /srv/ai-office/hooks-v1/memory41.py",
+            "timeout": 25
+          }
+        ],
+        "matcher": "^(Bash|mcp__company_memory__.*)$"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/srv/ai-office/mcp-v1/venv/bin/python -I /srv/ai-office/hooks-v1/memory41.py",
+            "timeout": 25
+          }
+        ],
+        "matcher": "^(Bash|apply_patch|mcp__company_memory__record)$"
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/srv/ai-office/mcp-v1/venv/bin/python -I /srv/ai-office/hooks-v1/memory41.py",
+            "timeout": 25
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/srv/ai-office/mcp-v1/venv/bin/python -I /srv/ai-office/hooks-v1/memory41.py",
+            "timeout": 25
+          }
+        ]
+      }
+    ]
+  }
+}

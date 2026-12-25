@@ -1,0 +1,48 @@
+[mcp_servers.company_memory]
+command = "/srv/ai-office/mcp-v1/venv/bin/python"
+args = ["-I", "/srv/ai-office/mcp-v1/release/company.py"]
+startup_timeout_sec = 20
+tool_timeout_sec = 15
+enabled = true
+
+[mcp_servers.company_access]
+command = "/srv/ai-office/access-v1/venv/bin/python"
+args = ["-I", "/srv/ai-office/access-v1/access.py"]
+startup_timeout_sec = 20
+tool_timeout_sec = 15
+enabled = true
+
+[mcp_servers.company_staff]
+command = "/srv/ai-office/access-v1/venv/bin/python"
+args = ["-I", "/srv/ai-office/launch-v1/launcher.py"]
+startup_timeout_sec = 20
+tool_timeout_sec = 100
+enabled = true
+
+[mcp_servers.company_coordinator]
+command = "/srv/ai-office/access-v1/venv/bin/python"
+args = ["-I", "/srv/ai-office/departments-v1/departments.py"]
+startup_timeout_sec = 20
+tool_timeout_sec = 105
+enabled = true
+
+[mcp_servers.company_training]
+command = "/srv/ai-office/access-v1/venv/bin/python"
+args = ["-I", "/srv/ai-office/departments-v1/departments.py", "--school"]
+startup_timeout_sec = 20
+tool_timeout_sec = 105
+enabled = true
+
+[mcp_servers.company_dialogs]
+command = "/srv/ai-office/access-v1/venv/bin/python"
+args = ["-I", "/srv/ai-office/dialogs-v1/direct.py"]
+startup_timeout_sec = 20
+tool_timeout_sec = 20
+enabled = true
+
+[mcp_servers.company_documents]
+command = "/srv/ai-office/access-v1/venv/bin/python"
+args = ["-I", "/srv/ai-office/documents-v1/documents6c.py"]
+startup_timeout_sec = 20
+tool_timeout_sec = 30
+enabled = true

@@ -1,0 +1,18 @@
+[Unit]
+Description=AI Office PostgreSQL 17
+RequiresMountsFor=/srv/ai-office
+[Service]
+Type=notify
+User=ai-pg
+Group=ai-office
+RuntimeDirectory=ai-office-db
+RuntimeDirectoryMode=0750
+ExecStart=/usr/lib/postgresql/17/bin/postgres -D /srv/ai-office/postgresql -c listen_addresses= -k /run/ai-office-db -p 55439 -c max_connections=30 -c shared_buffers=64MB
+KillSignal=SIGINT
+TimeoutStopSec=120
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+[Install]
+WantedBy=multi-user.target

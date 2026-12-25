@@ -1,0 +1,45 @@
+[Unit]
+Description=AI Office isolated worker @ROLE@ @MODE@ %i
+RequiresMountsFor=/srv/ai-office
+After=ai-office-db.service
+Requires=ai-office-db.service
+
+[Service]
+Type=exec
+User=@ROLE@
+Group=@ROLE@
+SupplementaryGroups=ai-office
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+ExecStart=/usr/bin/python3.13 -I -B /opt/runner/worker.py @ROLE@ @MODE@
+RootDirectory=/srv/ai-office/launch-v1/jail
+WorkingDirectory=/work
+Environment=LANG=C.UTF-8 HOME=/work
+BindReadOnlyPaths=/usr/bin/python3.13 /usr/lib /usr/lib64 /run/ai-office-db
+BindReadOnlyPaths=/srv/ai-office/access-v1/venv:/opt/venv /srv/ai-office/@SCRIPT@:/opt/runner/worker.py
+BindReadOnlyPaths=/srv/ai-office/departments-v1/catalog.json:/opt/runner/catalog.json
+TemporaryFileSystem=/work:rw,nosuid,nodev,noexec,size=8M,mode=0700,uid=@UID@
+TemporaryFileSystem=/tmp:rw,nosuid,nodev,noexec,size=8M,mode=0700,uid=@UID@
+PrivateNetwork=yes
+PrivateDevices=yes
+PrivatePIDs=yes
+PrivateIPC=yes
+ProtectProc=invisible
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+UMask=0077
+RuntimeMaxSec=110
+TimeoutStopSec=3
+MemoryMax=160M
+TasksMax=8
+CPUQuota=50%

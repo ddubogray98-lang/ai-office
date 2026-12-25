@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+*.log
+*.tar*
+*.zip
+*.dump
+.env*
+*.key
+*.pem
+credentials.*
+auth.json
+*.sqlite*
+*.jsonl

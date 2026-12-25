@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /srv/ai-office/access-v1/venv/bin/python -I -B /srv/ai-office/operations-v1/ops.py "$@"
