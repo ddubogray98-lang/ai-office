@@ -1,12 +1,12 @@
 -- Dedicated, freshly initialized cluster. No passwords. Local peer authentication.
 DO $$
 BEGIN
-    IF current_setting('server_version_num')::integer / 10000 <> 17
+    IF current_setting('server_version_num')::integer / 10000 NOT IN (16, 17, 18)
        OR current_user <> 'ai-pg'
        OR EXISTS (SELECT FROM pg_database WHERE datname NOT IN ('postgres','template0','template1'))
        OR EXISTS (SELECT FROM pg_roles WHERE rolname <> 'ai-pg' AND rolname !~ '^pg_')
     THEN
-        RAISE EXCEPTION 'Office requires a fresh dedicated PostgreSQL 17 cluster owned by ai-pg';
+        RAISE EXCEPTION 'Office requires a fresh dedicated PostgreSQL 16, 17 or 18 cluster owned by ai-pg';
     END IF;
 END $$;
 

@@ -1,83 +1,63 @@
-# AI Office · компания ИИ-сотрудников на собственном сервере
+# AI Office
 
-Два владельца ведут проекты через свои учётные записи Codex. Общие решения, документы и задания остаются на вашем сервере. Можно поговорить с аналитиком напрямую, закрыть ноутбук и позже восстановить состояние проекта из журнала. Серверное хранение не делает модели локальными. Содержимое поручений при вызове Codex обрабатывает провайдер модели. Начните с учебных данных.
+**English** · [Русский](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/README.ru.md) &nbsp; / &nbsp; [Install](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/INSTALL.en.md) · [First project](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/WORKFLOW.en.md) · [Release 1.1.0](https://github.com/ddubogray98-lang/ai-office/releases/tag/v1.1.0)
 
-## Передайте ссылку своему агенту
+AI Office is a self-hosted workspace for people who run projects with Codex agents. Give an analyst a task, have another agent check the result, and leave a record your teammate can pick up from their own chat.
 
-> Разверни мне AI Office из https://github.com/ddubogray98-lang/ai-office на новой выделенной виртуальной машине Debian 13 amd64 с systemd. Прочитай README и AGENTS, проверь код, узел и доступ. Сначала выполни plan. При отсутствии конфликтов установи, проверь обе учётки, помоги с личным подключением и учебной задачей. Не затрагивай соседние сервисы. Отдельно покажи, что проверено и что требует моего входа.
+**You share the work. Each person keeps their own Codex account, keys, and conversations.**
 
-Нужен агент с терминалом и разрешением администрировать целевую машину. Ссылка сама по себе не даёт ему сервер, бюджет, SSH-доступ или подписку. Если машины пока нет, пусть агент сначала согласует, на каком узле можно создать чистую ВМ. Личные входы и привязка ключей остаются у владельцев.
+## “We’re three units short. Has anyone checked what’s already on order?”
 
-**Короткий путь на новой ВМ.** Работайте через уже настроенный административный вход. Рекомендуемое стартовое выделение — 2 vCPU, 4 ГБ RAM и 25 ГБ диска. Образ без пользовательских баз PostgreSQL, со штатным SSH и исходящим интернетом для Debian, PyPI, npm и Codex. Поддерживаемая цель — Debian 13 x86-64 с systemd в роли PID 1. Windows и macOS подходят как клиентские рабочие места. Установщик предназначен для отдельного сервера.
+Imagine you and a business partner are helping a warehouse automate purchasing. You spend the evening working through a stock report with an AI analyst. In the morning, your partner opens a fresh chat and asks the operations lead what’s ready to approve.
 
-```bash
-sudo apt-get update
-sudo apt-get install -y git ca-certificates
-sudo git clone --depth 1 --branch v1.0.0 https://github.com/ddubogray98-lang/ai-office.git /opt/ai-office-src
-cd /opt/ai-office-src
-sudo bash /opt/ai-office-src/install.sh plan
-```
+Here’s what a useful handoff looks like.
 
-Прочитайте план и просмотрите скачанный код до запуска от root. Сделайте снимок чистой ВМ. После успешной проверки выполните установку.
-
-```bash
-sudo bash /opt/ai-office-src/install.sh install
-```
-
-Установка включает локальные проверки. Для повторной диагностики используйте отдельную команду.
-
-```bash
-sudo bash /opt/ai-office-src/install.sh verify
-```
-
-Дальше откройте [подключение и первый вход](https://github.com/ddubogray98-lang/ai-office/blob/v1.0.0/docs/CONNECT.md) и [первое поручение](https://github.com/ddubogray98-lang/ai-office/blob/v1.0.0/docs/WORKFLOW.md). При установке эти документы также копируются в /srv/ai-office/Компания/Управление/Руководства.
-
-## Если вместо Git скачали архив
-
-Скачайте архив **ai-office-v1.0.0.tar.gz** и контрольную сумму из [релиза](https://github.com/ddubogray98-lang/ai-office/releases/tag/v1.0.0). Указанный ниже файл суммы относится к приложенному архиву выпуска. Автоматические Source code от GitHub упакованы иначе.
-
-```bash
-sudo install -d -m 0755 /opt/ai-office-download
-cd /opt/ai-office-download
-sudo apt-get update
-sudo apt-get install -y curl ca-certificates
-sudo curl -fL https://github.com/ddubogray98-lang/ai-office/releases/download/v1.0.0/ai-office-v1.0.0.tar.gz -o /opt/ai-office-download/ai-office-v1.0.0.tar.gz
-sudo curl -fL https://github.com/ddubogray98-lang/ai-office/releases/download/v1.0.0/SHA256SUMS -o /opt/ai-office-download/SHA256SUMS
-sha256sum -c /opt/ai-office-download/SHA256SUMS
-```
-
-При несовпадении суммы остановитесь. Проверка целостности не заменяет проверку источника. Распакуйте в новый каталог. Если он существует, сначала выясните, что в нём.
-
-```bash
-sudo mkdir /opt/ai-office-src && sudo tar --no-same-owner --strip-components=1 -xzf /opt/ai-office-download/ai-office-v1.0.0.tar.gz -C /opt/ai-office-src
-sudo bash /opt/ai-office-src/install.sh plan
-```
-
-Затем используйте тот же порядок install → verify → подключение. Подробный [план для агента и администратора](https://github.com/ddubogray98-lang/ai-office/blob/v1.0.0/AGENTS.md) входит в комплект.
-
-## Что создаётся
-
-| Компонент | Состав |
+| Question | What the next person needs to see |
 |---|---|
-| Память | PostgreSQL 17, персональные входящие, решения с версиями, история и контрольные точки |
-| Базы | ai_office для компании, office_training для учебного сценария, office_ops_v1 для очереди. Отдельный экземпляр через локальный сокет, TCP выключен |
-| Совместная работа | Два раздельных пользователя ai-first и ai-second, 13 общих Git-репозиториев и 26 личных клонов, публикация в /srv/ai-office/Компания |
-| Штат | 15 руководящих профилей, 61 специализация, карточки с методиками и ссылками на источники. Файлы чужих книг и платные базы не распространяются |
-| Исполнение | 3 пары руководитель + специалист для изолированных поручений по аналитике, архитектуре и финансам. Остальные профили можно использовать для внутренних черновиков |
-| Корпоративный интерфейс | 7 MCP-серверов, 6 событий хуков, 4 навыка, личные диалоги, версионные документы и отдельная служба снимков |
-| Фон | По службе на владельца, два общих места в очереди, зависимости, отдельная рецензия, ручная приёмка спорных результатов |
-| Модели | Каталог каждой учётки, ежедневное обновление, подбор по классу или точной модели. Доступность зависит от аккаунта |
-| Учебный пример | Вымышленный склад demo-stock с одной позицией. Реальные клиенты, ключи, сетевые настройки, логи и переписка отсутствуют |
+| Where did three come from? | The stock report shows 2 units on hand and a minimum of 5. The gap is 3. |
+| Can we place an order? | The reviewer verified the arithmetic. The report says nothing about open purchase orders. |
+| Who picks it up? | The analyst needs to match open orders by product and warehouse before recommending a quantity. |
 
-**Пример.** Руководитель ставит задачу проверить дефицит. Аналитик получает входные цифры и чек-лист. При остатке 2 и минимуме 5 без других движений ожидается пополнение 3. Другой сеанс проверяет ответ. Можно открыть карточку и посмотреть основания и попытки. Создания закупки или подключения к реальной 1С при этом нет.
+Your partner can go straight to the analyst with that question. Once the answer and its source are recorded, you can both find them in the project history. Neither of you needs to forward a transcript.
 
-## Границы и безопасность
+The [first project walkthrough](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/WORKFLOW.en.md) uses fictional inventory data so you can try this before connecting any business systems.
 
-- Исходная установка не меняет SSH-сервер, сетевой экран, VPN или доверие к проекту. У новых владельцев нет паролей, ключей и авторизации Codex. Один человек может начать с ai-first, второй профиль останется без входа.
-- Стандартный запуск интерактивного чата в этой редакции запрашивает workspace-write и on-request. Публичный установщик не отключает защиту клиента. Запрос, требующий интерактивного подтверждения в отдельном служебном процессе, может прервать операцию. Проверьте уже созданную карточку до повтора.
-- Git-публикации защищены от прямой перезаписи владельцами. Управляемая публикация из личных клонов требует отдельной процедуры администратора. Архитектурный документ в /srv/ai-office/Компания/Управление/Архитектура компании.md также описывает целевые процессы и не доказывает их автоматизацию.
-- Для модельных вызовов необходимы личный вход и подходящие модели. Каталог неизвестных семейств не подменяет их более дорогой моделью. Режимы и ограничения описаны в /srv/ai-office/operations-v1/Модели Office.md.
-- Для эксплуатации нужны ваши собственные бланки, ставки, разрешённые источники знаний, резервное копирование и проверка восстановления. Ни один демонстрационный расчёт не является коммерческим предложением.
-- Внешние зависимости скачиваются при установке. Сборка не предназначена для автономного развёртывания без сети.
+## Give your agent the link
 
-Подробный [регламент установки и восстановления](https://github.com/ddubogray98-lang/ai-office/blob/v1.0.0/AGENTS.md) и [протокол испытаний](https://github.com/ddubogray98-lang/ai-office/blob/v1.0.0/docs/TESTS.md) описывают пределы проверенного.
+Copy this into a coding agent that has terminal access and permission to administer a **fresh, dedicated Linux VM**.
+
+> Install AI Office v1.1.0 from https://github.com/ddubogray98-lang/ai-office on my dedicated VM. Read the deployment guide, check the host, and run the installation plan first. If the checks pass, install and verify both workspaces. Help me sign in and try the sample project. Tell me which checks still need my input.
+
+| Server | Starting point |
+|---|---|
+| OS | Debian 13, Ubuntu 24.04 LTS, or Ubuntu 26.04 LTS · amd64 · systemd |
+| Capacity | 2 vCPUs, 4 GB RAM, 25 GB disk |
+| Access | SSH, administrative privileges for setup, outbound internet access |
+
+You can start alone. The second account stays unused until your teammate connects. Each owner signs in to Codex with their own account. The [connection guide](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/CONNECT.en.md) covers SSH keys and opening the remote workspace.
+
+**Already have a server?** Give your agent the [SSH setup guide for Codex](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/REMOTE.en.md) to connect this computer to your existing workspace.
+
+**Already running the public 1.0.0 release on Debian 13?** Use the [upgrade and rollback instructions](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/INSTALL.en.md). Start with the update plan and review local changes before applying it.
+
+## How the team works
+
+- **Ask the operations lead for the big picture.** It checks current decisions, published documents, and the task queue. For a new project, you can inspect the proposed roles, dependencies, and acceptance criteria before starting work.
+- **Talk directly to a specialist.** A role defines what the agent should know and deliver. The person assigning the work sets the checklist. Several agents can use the same role on different inputs, with a separate record for each assignment.
+- **Choose a model for the task.** A lead can assign routine extraction and complex analysis to different models. Office refreshes each account’s catalog daily. Actual access depends on the account.
+- **Leave queued work on the server.** Two background tasks can run at once across both owners. A separate session checks the draft against the original criteria. You can inspect the evidence, return it for revision, or resolve an open question.
+
+## What’s in the release
+
+| Component | What you get |
+|---|---|
+| Project memory | PostgreSQL for decisions, revisions, personal inboxes, and task history. A separate training database holds the sample project. |
+| Documents | 13 shared Git repositories, a working copy of each for both owners, and versioned document snapshots. |
+| Roles | 15 lead profiles and 61 specialist profiles. Analysis, architecture, and finance each have a lead and a specialist with isolated execution. Other profiles are available for drafting. |
+| Codex integration | 7 Model Context Protocol (MCP) servers, 4 skills, and 6 hook events. The bundled roles and operating procedures are written in Russian. |
+
+### Before you bring in client data
+
+Project records live on your server. When an agent calls a model, the provider processes the submitted material. Use data you’re authorized to share. A reviewed draft still needs the appropriate business approval before anyone sends a proposal, places an order, or changes a client system.
+
+[Installation and upgrades](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/INSTALL.en.md) · [Connection guide](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/CONNECT.en.md) · [Test results and limits](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/TESTS.en.md)

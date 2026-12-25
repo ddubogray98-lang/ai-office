@@ -12,11 +12,11 @@ SupplementaryGroups=ai-office
 StandardInput=socket
 StandardOutput=socket
 StandardError=journal
-ExecStart=/usr/bin/python3.13 -I -B /opt/runner/worker.py @ROLE@ @MODE@
+ExecStart=@PYTHON@ -I -B /opt/runner/worker.py @ROLE@ @MODE@
 RootDirectory=/srv/ai-office/launch-v1/jail
 WorkingDirectory=/work
 Environment=LANG=C.UTF-8 HOME=/work
-BindReadOnlyPaths=/usr/bin/python3.13 /usr/lib /usr/lib64 /run/ai-office-db
+BindReadOnlyPaths=@PYTHON@ /usr/lib /usr/lib64 /run/ai-office-db
 BindReadOnlyPaths=/srv/ai-office/access-v1/venv:/opt/venv /srv/ai-office/@SCRIPT@:/opt/runner/worker.py
 BindReadOnlyPaths=/srv/ai-office/departments-v1/catalog.json:/opt/runner/catalog.json
 TemporaryFileSystem=/work:rw,nosuid,nodev,noexec,size=8M,mode=0700,uid=@UID@

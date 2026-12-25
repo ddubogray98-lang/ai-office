@@ -1,8 +1,9 @@
-"""Materialize identities and systemd units on a clean Debian 13 host."""
+"""Materialize identities and systemd units on a clean Debian or Ubuntu host."""
 import json
 import pwd
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path("/srv/ai-office")
@@ -18,16 +19,24 @@ def uid(user):
     return pwd.getpwnam(user).pw_uid
 
 
-def workers():
+def render_worker(body: str) -> str:
     """Never assume uid allocation order, even inside the isolated root."""
+    people = {uid(x): x for x in ("ai-first", "ai-second")}
+    body = body.replace('PEOPLE = {1002: "ai-first", 1003: "ai-second"}',
+                        'PEOPLE = ' + repr(people))
+    body = body.replace('"ai-analyst": (994,', f'"ai-analyst": ({uid("ai-analyst")},')
+    return body.replace('"ai-lead": (995,', f'"ai-lead": ({uid("ai-lead")},')
+
+
+def workers(major: str):
+    if major not in {"16", "17", "18"}:
+        raise ValueError("Unsupported PostgreSQL version")
+    python = Path(sys.executable).resolve()
+    systemd = int(subprocess.check_output(
+        ["systemctl", "--version"], text=True).split()[1])
     for src in ("departments-v1/specialist.py", "launch-v1/worker.py"):
         file = ROOT / src
-        body = file.read_text()
-        body = body.replace('PEOPLE = {1002: "ai-first", 1003: "ai-second"}',
-                            'PEOPLE = '+repr({uid(x):x for x in ("ai-first","ai-second")}))
-        body = body.replace('"ai-analyst": (994,', '"ai-analyst": ('+str(uid("ai-analyst"))+',')
-        body = body.replace('"ai-lead": (995,', '"ai-lead": ('+str(uid("ai-lead"))+',')
-        file.write_text(body)
+        file.write_text(render_worker(file.read_text()))
     catalog = ROOT / "departments-v1/catalog.json"
     departments = json.loads(catalog.read_text())
     for entry in departments.values():
@@ -39,8 +48,8 @@ def workers():
         (jail / folder).mkdir(parents=True, exist_ok=True)
     for name in ("bin", "lib", "lib64"):
         (jail / name).symlink_to("usr/" + name)
-    (jail / "usr/bin/python3").symlink_to("/usr/bin/python3.13")
-    for name in ("usr/bin/python3.13", "opt/runner/worker.py", "opt/runner/catalog.json"):
+    (jail / "usr/bin/python3").symlink_to(python)
+    for name in (python.relative_to("/"), "opt/runner/worker.py", "opt/runner/catalog.json"):
         (jail / name).touch()
     shutil.copyfile("/etc/ld.so.cache", jail / "etc/ld.so.cache")
     sockets = ["vault6.socket"]
@@ -54,6 +63,10 @@ def workers():
                 stem = f"office-{user}-{mode}"
                 for suffix in (".socket", "@.service"):
                     template = Path("units/worker" + suffix + ".in").read_text()
+                    template = template.replace("@PYTHON@", str(python))
+                    if systemd < 257:
+                        # Ubuntu 24.04 lacks PrivatePIDs. Retain ProtectProc and the jail.
+                        template = template.replace("PrivatePIDs=yes\n", "")
                     text = template.replace("@ROLE@", user).replace("@UID@", str(uid(user)))
                     (UNITS / (stem + suffix)).write_text(
                         text.replace("@MODE@", mode).replace("@SCRIPT@", script))
@@ -61,7 +74,10 @@ def workers():
     for source in (Path("units"), OPS, ROOT / "documents-v1"):
         for path in source.iterdir():
             if path.suffix in (".timer", ".socket", ".service"):
-                shutil.copyfile(path, UNITS / path.name)
+                if path.name == "ai-office-db.service":
+                    (UNITS / path.name).write_text(path.read_text().replace("@PG@", major))
+                else:
+                    shutil.copyfile(path, UNITS / path.name)
     (ROOT / "sockets.list").write_text("\n".join(sockets)+"\n")
 
 
@@ -75,7 +91,7 @@ def repos():
     (COMPANY / "Испытания").mkdir(exist_ok=True)
     (ROOT / "Репозитории").mkdir()
     shutil.copytree(COMPANY/".agents/skills", COMPANY/"Навыки")
-    shutil.copyfile("README.md", COMPANY/"Управление/Установка.md")
+    shutil.copyfile("docs/INSTALL.md", COMPANY/"Управление/Установка.md")
     shutil.copytree("docs", COMPANY/"Управление/Руководства")
     for name in AREAS:
         published = COMPANY / name
@@ -100,5 +116,5 @@ def repos():
 
 
 if __name__ == "__main__":
-    workers()
+    workers(sys.argv[1])
     repos()

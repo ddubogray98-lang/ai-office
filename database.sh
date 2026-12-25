@@ -4,12 +4,14 @@ set -euo pipefail
 cd -- "$(dirname -- "$0")"
 export LC_ALL=C.UTF-8
 test "$(id -u)" -eq 0
+major=$(< /srv/ai-office/postgresql/PG_VERSION)
+[[ $major =~ ^(16|17|18)$ ]] || { echo 'Unsupported PostgreSQL cluster'; exit 1; }
 
 psql_office() {
     local database=$1
     shift
     runuser -u ai-pg -- env -i PATH=/usr/bin:/bin LC_ALL=C.UTF-8 \
-        /usr/lib/postgresql/17/bin/psql -X -w -v ON_ERROR_STOP=1 -q \
+        "/usr/lib/postgresql/$major/bin/psql" -X -w -v ON_ERROR_STOP=1 -q \
         -h /run/ai-office-db -p 55439 -U ai-pg -d "$database" "$@" -f -
 }
 

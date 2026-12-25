@@ -16,14 +16,21 @@ user = pwd.getpwuid(os.getuid()).pw_name
 os.chdir(company)
 ops = base / 'operations-v1'
 work = base/user.removeprefix('ai-')/'Работа'
-assert len(list(work.glob('*/.git'))) == 13
-assert len(list(company.glob('.agents/skills/*/SKILL.md'))) == 4
-assert len(json.loads((company/'.codex/hooks.json').read_text())['hooks']) == 6
+areas = ('Управление', 'Регламенты', 'Ядро', 'Инструменты', 'ИИ-агенты', 'Навыки',
+         'База знаний', 'Исследования', 'Коммерция', 'Контроль качества',
+         'Разработка', 'Внедрение и сопровождение', 'Аналитика и проектирование')
+assert all((work/area/'.git').is_dir() for area in areas)
+for skill in ('office-dialogs','office-director','office-documents','office-staff'):
+    assert (company/'.agents/skills'/skill/'SKILL.md').is_file()
+events = {'SessionStart','UserPromptSubmit','PreToolUse','PostToolUse','PreCompact','Stop'}
+assert events <= json.loads((company/'.codex/hooks.json').read_text())['hooks'].keys()
 assert len(json.loads(subprocess.check_output([ops/'staff','catalog']))) == 76
 assert json.loads(subprocess.check_output([ops/'staff','prepare','04-04']))['code'] == '04-04'
 print(user, 'jobs', json.loads(subprocess.check_output([ops/'office','report']))['total'])
 servers = tomllib.loads((company/'.codex/config.toml').read_text())['mcp_servers']
-assert len(servers) == 7
+required = ('company_memory','company_access','company_staff','company_coordinator',
+            'company_training','company_dialogs','company_documents')
+assert set(required) <= servers.keys()
 hook = subprocess.check_output([base/"mcp-v1/venv/bin/python", "-I", base/"hooks-v1/memory41.py"],
     input=json.dumps({"hook_event_name":"SessionStart","cwd":str(company)}).encode(),timeout=30)
 assert "hookSpecificOutput" in json.loads(hook), "SessionStart failed"
@@ -31,7 +38,8 @@ print(user, "SessionStart OK")
 
 
 async def test():
-    for name, cfg in servers.items():
+    for name in required:
+        cfg = servers[name]
         server = StdioServerParameters(command=cfg['command'], args=cfg['args'])
         async with stdio_client(server) as channels, ClientSession(*channels) as client:
             await client.initialize()

@@ -1,5 +1,5 @@
 [Unit]
-Description=AI Office PostgreSQL 17
+Description=AI Office PostgreSQL @PG@
 RequiresMountsFor=/srv/ai-office
 [Service]
 Type=notify
@@ -7,7 +7,7 @@ User=ai-pg
 Group=ai-office
 RuntimeDirectory=ai-office-db
 RuntimeDirectoryMode=0750
-ExecStart=/usr/lib/postgresql/17/bin/postgres -D /srv/ai-office/postgresql -c listen_addresses= -k /run/ai-office-db -p 55439 -c max_connections=30 -c shared_buffers=64MB
+ExecStart=/usr/lib/postgresql/@PG@/bin/postgres -D /srv/ai-office/postgresql -c listen_addresses= -k /run/ai-office-db -p 55439 -c max_connections=30 -c shared_buffers=64MB
 KillSignal=SIGINT
 TimeoutStopSec=120
 Restart=on-failure

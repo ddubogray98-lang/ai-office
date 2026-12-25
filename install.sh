@@ -1,11 +1,10 @@
 #!/bin/bash
-# New, dedicated Debian VM only. Never source user-supplied configuration.
+# New, dedicated Debian or Ubuntu VM only. Never source user-supplied configuration.
 set -euo pipefail
 export LC_ALL=C.UTF-8 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 umask 022
 cd -- "$(dirname -- "$0")"
 base=/srv/ai-office
-pg=/usr/lib/postgresql/17/bin
 units=/etc/systemd/system
 mode=${1:-plan}
 case "$mode" in
@@ -13,7 +12,15 @@ case "$mode" in
   *) echo 'Usage: bash install.sh plan|install|verify'; exit 2;;
 esac
 . /etc/os-release
-[[ $ID = debian && $VERSION_ID = 13 && $(uname -m) = x86_64 ]] || { echo "Need Debian 13 amd64"; exit 1; }
+case "$ID:$VERSION_ID" in
+  ubuntu:24.04) major=16; py=3.12 ;;
+  debian:13)    major=17; py=3.13 ;;
+  ubuntu:26.04) major=18; py=3.14 ;;
+  *) echo 'Supported: Debian 13, Ubuntu 24.04 LTS or Ubuntu 26.04 LTS'; exit 1 ;;
+esac
+[[ $(uname -m) = x86_64 ]] || { echo 'Need amd64'; exit 1; }
+pg=/usr/lib/postgresql/$major/bin
+echo "Platform: $ID $VERSION_ID amd64, Python $py, PostgreSQL $major"
 if [[ $mode == container-test ]]; then
   [[ -f /.dockerenv && ! -d /run/systemd/system ]] || exit 2
 else
@@ -34,10 +41,10 @@ done
 for group in ai-office ai-docs "${users[@]}"; do
   if getent group "$group" >/dev/null; then echo "Existing group: $group"; exit 1; fi
 done
-for location in "$base" /run/ai-office-db "$units"/{ai-office-db.service,vault6.socket,vault6.service,office-*,ai-office-*} /var/lib/postgresql/17/main; do
+for location in "$base" /run/ai-office-db "$units"/{ai-office-db.service,vault6.socket,vault6.service,office-*,ai-office-*} /var/lib/postgresql/*/*/PG_VERSION /etc/postgresql/*/*/postgresql.conf; do
   if [[ -e "$location" || -L "$location" ]]; then echo "Occupied: $location"; exit 1; fi
 done
-echo 'Plan: dedicated PostgreSQL 17 (peer, no TCP), two operators, six isolated workers, 13 Git areas, Codex CLI, local sockets, timers and background services.'
+echo 'Plan: dedicated PostgreSQL (peer, no TCP), two operators, six isolated workers, 13 Git areas, Codex CLI, local sockets, timers and background services.'
 if [[ $mode == plan ]]; then exit 0; fi
 [[ $EUID -eq 0 ]] || { echo 'Run installation as root'; exit 1; }
 if [[ $mode == install ]]; then
@@ -50,12 +57,12 @@ if [[ $mode == install ]]; then
   [[ ! -e $conf && ! -L $conf ]]
   printf 'create_main_cluster = false\n' > "$conf"
   trap 'unlink "$conf"' EXIT
-  apt-get install -y --no-install-recommends postgresql-17 postgresql-client-17
+  apt-get install -y --no-install-recommends "postgresql-$major" "postgresql-client-$major"
   unlink "$conf"
   trap - EXIT
 fi
 test -x "$pg/initdb"
-test -x /usr/bin/python3.13
+[[ $(readlink -f /usr/bin/python3) == "/usr/bin/python$py" ]] || { echo 'Unexpected default Python interpreter'; exit 1; }
 groupadd --system ai-office
 groupadd --system ai-docs
 for u in ai-pg ai-vault "${staff[@]}"; do
@@ -78,7 +85,7 @@ python3 -m venv "$base/access-v1/venv"
 "$base/access-v1/venv/bin/python" -m pip install --only-binary=:all: --disable-pip-version-check -r requirements.lock
 ln -s "$base/access-v1/venv" "$base/mcp-v1/venv"
 npm install --prefix "$base/cli" --no-fund --no-audit --ignore-scripts @openai/codex@0.180.0
-python3 -I setup.py
+python3 -I setup.py "$major"
 chgrp -R ai-docs "$base/Компания" "$base/Репозитории"
 chmod -R o-rwx "$base/Компания" "$base/Репозитории"
 for u in "${founders[@]}"; do
@@ -107,5 +114,6 @@ if [[ $mode == install ]]; then
 else
   bash verify.sh container-test
 fi
+printf '1.1.0\n' > "$base/.office-version"
 touch "$base/.office-ready"
 echo "Office installed. SSH provisioning, personal login, hook trust and live model checks remain."

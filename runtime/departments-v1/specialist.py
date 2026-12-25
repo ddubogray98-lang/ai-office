@@ -7,7 +7,7 @@ import sys
 import uuid
 from pathlib import Path
 
-sys.path.insert(0,"/opt/venv/lib/python3.13/site-packages")
+sys.path.insert(0, f"/opt/venv/lib/python{sys.version_info.major}.{sys.version_info.minor}/site-packages")
 import psycopg
 from psycopg.types.json import Jsonb
 
