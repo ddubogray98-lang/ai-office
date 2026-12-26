@@ -26,6 +26,25 @@ events = {'SessionStart','UserPromptSubmit','PreToolUse','PostToolUse','PreCompa
 assert events <= json.loads((company/'.codex/hooks.json').read_text())['hooks'].keys()
 assert len(json.loads(subprocess.check_output([ops/'staff','catalog']))) == 76
 assert json.loads(subprocess.check_output([ops/'staff','prepare','04-04']))['code'] == '04-04'
+version = base / '.office-version'
+if version.exists() and version.read_text().strip() == '2.0.0':
+    import runpy
+    skills = company / '.agents/skills'
+    practices = json.loads((ops/'practices.json').read_text())
+    assert len(practices) == 64 and sum(map(len, practices.values())) == 417
+    for name in ['office-rust', 'office-go', 'office-professional',
+                 *('office-method-' + code for code in practices)]:
+        assert (skills/name/'SKILL.md').stat().st_size > 100
+    staff = runpy.run_path(str(ops/'staff.py'))
+    count = 0
+    for code in staff['cards']:
+        for method in (None, *staff['methods']['library'].get(code, {})):
+            result = staff['prepare'](code, method=method)
+            assert result['packet']['competence']['code'] == code
+            assert result['packet']['knowledge']['principle']
+            count += 1
+    assert count == 164, count
+    print(user, 'verified profiles and operations', count)
 print(user, 'jobs', json.loads(subprocess.check_output([ops/'office','report']))['total'])
 servers = tomllib.loads((company/'.codex/config.toml').read_text())['mcp_servers']
 required = ('company_memory','company_access','company_staff','company_coordinator',

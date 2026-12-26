@@ -1,10 +1,10 @@
 # Run your first project in AI Office
 
-[Русский](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/WORKFLOW.md) · [Connect to the server](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/CONNECT.en.md) · [Installation](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/INSTALL.en.md)
+[Русский](WORKFLOW.md) · [Connect to the server](CONNECT.en.md) · [Installation](INSTALL.en.md)
 
 One founder has spent the afternoon working out when to replenish stock. The other opens a new chat the next morning. What did we decide? What evidence did we use? What still needs checking?
 
-AI Office 1.1.0 lets the second founder answer those questions from shared records while the original conversation stays private. The model processes the request, the role defines the scope, and the server checks permissions and records results. Switching models leaves the assignment intact.
+AI Office 2.0.0 lets the second founder answer those questions from shared records while the original conversation stays private. The model processes the request, the role defines the scope, and the server checks permissions and records results. Switching models leaves the assignment intact.
 
 The built-in skills and staff conversations are in Russian. You can ask your agent to explain results in English. Keep the Cyrillic folder names and command paths exactly as shown.
 
@@ -164,3 +164,17 @@ Suppose one founder wants automatic ordering and the other wants manual approval
 > Summarise the decisions, owners, evidence, published documents, event IDs, assignments, unresolved questions, and next action. Identify any drafts still confined to my working copy. Leave personal conversations out of company memory.
 
 A good handover lets the next founder find the same evidence in a fresh chat, see what is unresolved, and carry on without asking you to retell the conversation.
+
+## Practice with the 2.0 skills
+
+Choose one exercise from [Rust](../runtime/Компания/.agents/skills/office-rust/references/exercises.md), [Go](../runtime/Компания/.agents/skills/office-go/references/exercises.md) or the [role workshop](../runtime/Компания/.agents/skills/office-professional/references/exercises.md). The 71 skills include four operational guides, 64 role guides covering 417 practices and these three additions. They use the existing 76 profiles. The language exercises process values in memory only. Compare two algorithms on identical synthetic inputs, check a boundary case and explain when the preferred option changes. Give the reviewer a different input after the answer is recorded. The public rubrics are suitable for practice. Use private questions for a blind examination.
+
+### Check the 29 sources manually
+
+From the reviewed source directory, run the following command as a regular user with outbound GitHub access. It prints a JSON report. It neither downloads full archives nor updates installed skills.
+
+```bash
+python3 -I /opt/ai-office-2.0.0/runtime/operations-v1/source_watch.py
+```
+
+Exit code 2 means at least one source was unavailable. Check revision and license changes, review the affected exercise and rerun it before approving a revision. A successful request alone establishes no rights to redistribute content.

@@ -61,6 +61,7 @@ if [[ $mode == install ]]; then
   unlink "$conf"
   trap - EXIT
 fi
+python3 -I -B update.py validate
 test -x "$pg/initdb"
 [[ $(readlink -f /usr/bin/python3) == "/usr/bin/python$py" ]] || { echo 'Unexpected default Python interpreter'; exit 1; }
 groupadd --system ai-office
@@ -107,6 +108,7 @@ else
   runuser -u ai-pg -- "$pg/pg_ctl" -D "$base/postgresql" -l "$base/postgresql/test.log" -o "-h '' -k /run/ai-office-db -p 55439" -w start
 fi
 bash database.sh
+printf '2.0.0\n' > "$base/.office-version"
 if [[ $mode == install ]]; then
   mapfile -t socket_units < "$base/sockets.list"
   systemctl enable --now "${socket_units[@]}" office-background@ai-{first,second}.service office-models@ai-{first,second}.timer
@@ -114,6 +116,5 @@ if [[ $mode == install ]]; then
 else
   bash verify.sh container-test
 fi
-printf '1.1.0\n' > "$base/.office-version"
 touch "$base/.office-ready"
 echo "Office installed. SSH provisioning, personal login, hook trust and live model checks remain."

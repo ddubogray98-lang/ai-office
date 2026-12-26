@@ -1,10 +1,10 @@
 # Connect to your AI Office server
 
-[Русский](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/CONNECT.md) · [Installation](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/INSTALL.en.md) · [Your first project](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/WORKFLOW.en.md)
+[Русский](CONNECT.md) · [Installation](INSTALL.en.md) · [Your first project](WORKFLOW.en.md)
 
 Once your administrator has installed AI Office, each founder connects from their own computer. Both people can open the same project, see the same decisions, and pick up each other’s work. Each person keeps their own SSH key, Codex sign-in, and chat history.
 
-This guide covers AI Office 1.1.0 on a dedicated amd64 VM with systemd. The client can run on Windows, Linux, or macOS. The server components depend on the distribution.
+This guide covers AI Office 2.0.0 on a dedicated amd64 VM with systemd. The client can run on Windows, Linux, or macOS. The server components depend on the distribution.
 
 | Server OS | Python | PostgreSQL |
 |---|---|---|
@@ -73,7 +73,7 @@ If validation fails, investigate from the console before starting anything. If v
 
 4. After steps 3–5, sign in from the owner’s computer in a new window. Repeat in a second independent session before closing the administrator’s console or the original session. If the test fails, restore the previous access rules and configuration from the console. See [Ubuntu’s OpenSSH documentation](https://documentation.ubuntu.com/server/how-to/security/openssh-server/).
 
-For agent-assisted setup, see the [remote access guide](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/REMOTE.en.md).
+For agent-assisted setup, see the [remote access guide](REMOTE.en.md).
 
 ## 3. Create your personal key on your computer
 
@@ -158,7 +158,7 @@ ssh -o BatchMode=yes office-first "id -un && /home/ai-first/.local/bin/codex --v
 ## 6. Open the remote project in Codex
 
 1. Open **Settings → Connections → SSH → Add** and select your alias. Labels may vary by version.
-2. Sign in personally on the remote connection. If the client offers only a terminal sign-in, run `/home/ai-first/.local/bin/codex login` in your remote terminal and follow the prompts. Keep sign-in codes, temporary links, and tokens private. If the server has no browser and device-code sign-in is unavailable, follow [temporary SSH forwarding for browser sign-in](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/REMOTE.en.md#4-sign-in-to-codex-with-your-own-account).
+2. Sign in personally on the remote connection. If the client offers only a terminal sign-in, run `/home/ai-first/.local/bin/codex login` in your remote terminal and follow the prompts. Keep sign-in codes, temporary links, and tokens private. If the server has no browser and device-code sign-in is unavailable, follow [temporary SSH forwarding for browser sign-in](REMOTE.en.md#4-sign-in-to-codex-with-your-own-account).
 3. Choose **`/srv/ai-office/Компания`** as the project folder. Review the project instructions, hook commands, and MCP servers before granting trust. Each owner makes that decision separately.
 4. Start a new chat in the remote project. Ask the agent to report the current user, host, and working directory.
 
@@ -194,4 +194,4 @@ Ask the remote agent to read the project register and your inbox without marking
 
 For troubleshooting, share the time, operation, error code, and a redacted result. Keep personal files, authentication settings, and customer logs private.
 
-**Next step** — [ask for a project briefing and preview your first assignment](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/WORKFLOW.en.md).
+**Next step** — [ask for a project briefing and preview your first assignment](WORKFLOW.en.md).

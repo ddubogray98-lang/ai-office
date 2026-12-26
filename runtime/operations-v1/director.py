@@ -24,9 +24,65 @@ def _strings(items, count):
     )
 
 
+def _validate_blocks(blocks, profiles, methods):
+    if not isinstance(blocks, dict) or set(blocks) - {"leader"} != {
+        "code",
+        "method",
+        "items",
+    }:
+        raise ValueError("block_fields")
+    code = blocks["code"]
+    leader = blocks.get("leader", "04")
+    if (
+        not isinstance(code, str)
+        or not re.fullmatch(r"[0-9]{2}-[0-9]{2}", code)
+        or leader != code[:2]
+        or leader not in profiles
+        or leader not in methods["library"]
+        or code not in profiles
+        or code not in methods["library"]
+    ):
+        raise ValueError("block_analyst")
+    methods["select"](code, blocks["method"])
+    items = blocks["items"]
+    if not isinstance(items, list) or not 1 <= len(items) <= 5:
+        raise ValueError("block_count")
+    seen = set()
+    for item in items:
+        if (
+            not isinstance(item, dict)
+            or set(item) != {"task", "checks", "criterion"}
+            or not _text(item["task"], 180)
+            or not _text(item["criterion"], 140)
+            or not _strings(item["checks"], 3)
+            or not item["checks"]
+            or any(len(text) > 140 for text in item["checks"])
+        ):
+            raise ValueError("block_scope")
+        task = " ".join(item["task"].casefold().split())
+        checks = [*item["checks"], item["criterion"]]
+        if task in seen or len({" ".join(v.casefold().split()) for v in checks}) != len(
+            checks
+        ):
+            raise ValueError("duplicate_block_or_check")
+        seen.add(task)
+
+
 def plan(brief: dict, profiles: dict, revision: str) -> list[dict]:
     required = {"project", "kind", "goal", "due", "facts"}
-    optional = {"routing", "priority", "version", "change", "template", "rates"}
+    optional = {
+        "methods",
+        "blocks",
+        "configuration",
+        "procurement",
+        "routing",
+        "priority",
+        "version",
+        "change",
+        "template",
+        "rates",
+        "rates_decision",
+    }
     if (
         not isinstance(brief, dict)
         or not required <= brief.keys() <= required | optional
@@ -57,7 +113,7 @@ def plan(brief: dict, profiles: dict, revision: str) -> list[dict]:
         raise ValueError("version")
     if (version > 1 or "change" in brief) and not _text(brief.get("change")):
         raise ValueError("change_reason")
-    if kind == "internal" and {"template", "rates"} & brief.keys():
+    if kind == "internal" and {"template", "rates", "rates_decision"} & brief.keys():
         raise ValueError("commercial_input_for_internal")
     if "template" in brief and not _text(brief["template"], 1600):
         raise ValueError("approved_template")
@@ -75,9 +131,33 @@ def plan(brief: dict, profiles: dict, revision: str) -> list[dict]:
     )
     if "change" in brief:
         common["change"] = brief["change"]
+    enhanced = brief.get("methods", False)
+    procurement = brief.get(
+        "procurement", bool(re.search(r"\bзакуп\w*", brief["goal"], re.I))
+    )
+    if (
+        type(enhanced) is not bool
+        or type(procurement) is not bool
+        or (("procurement" in brief or "blocks" in brief) and not enhanced)
+    ):
+        raise ValueError("method_options")
+    methods = runpy.run_path(str(Path(__file__).with_name("methods.py")))
+    if "blocks" in brief:
+        _validate_blocks(brief["blocks"], profiles, methods)
+    decision = brief.get("rates_decision")
+    if "rates_decision" in brief and (
+        not brief.get("rates")
+        or not isinstance(decision, dict)
+        or set(decision) != {"approved", "reference"}
+        or decision["approved"] is not True
+        or not _text(decision["reference"], 200)
+    ):
+        raise ValueError("rate_decision")
+    if decision:
+        common["rates_decision"] = decision
     jobs = []
 
-    def step(tag, code, task, checks, deps=(), **extra):
+    def step(tag, code, task, checks, deps=(), *, operation="", **extra):
         if code not in profiles:
             raise ValueError("unknown_profile:" + code)
         key = str(uuid.uuid5(uuid.NAMESPACE_URL, identity + tag))
@@ -87,6 +167,11 @@ def plan(brief: dict, profiles: dict, revision: str) -> list[dict]:
             "appendix": "Исходные записи автоматически прилагаются к каждому заключению. Не переписывай их. Проверяй вывод по своему пункту, не повторяй паспорт.",
             **extra,
         }
+        if enhanced:
+            data["office_proof"] = True
+            # A null operation keeps the general profile for a non-procurement lead.
+            if operation is not None:
+                data["office_method"] = methods["select"](code, operation or tag)
         jobs.append(
             dict(
                 id=key,
@@ -124,21 +209,111 @@ def plan(brief: dict, profiles: dict, revision: str) -> list[dict]:
         [intake],
         facts=facts,
     )
-    in_1c = re.search(r"(?<!\w)1[СC](?!\w)", "\n".join([brief["goal"], *facts]), re.I)
+    products = {
+        "ut": "04-04",
+        "erp": "04-05",
+        "ka": "04-05",
+        "bp": "04-06",
+        "zup": "04-06",
+        "unknown": "04-03",
+    }
+    if "configuration" in brief:
+        config = brief["configuration"]
+        if not isinstance(config, str) or config not in products:
+            raise ValueError("configuration")
+    else:
+        text = "\n".join([brief["goal"], *facts])
+        matches = set()
+        for line in text.splitlines():
+            if not re.search(r"\b1[СC]\b", line, re.I):
+                continue
+            if re.search(
+                r"\b(нет|не|вместо|ранее|переход|планируется)\b.{0,22}\b1[СC]\b",
+                line,
+                re.I,
+            ):
+                matches.add("unknown")
+            for match in re.finditer(
+                r"\b(УТ|ERP|ЕРП|КА|БП|ЗУП|Управление торговлей|Комплексная автоматизация|Бухгалтерия|Зарплата и управление персоналом)(?![а-яa-z_])",
+                line,
+                re.I,
+            ):
+                matches.add(
+                    {
+                        "ут": "ut",
+                        "управление торговлей": "ut",
+                        "erp": "erp",
+                        "ерп": "erp",
+                        "ка": "ka",
+                        "комплексная автоматизация": "ka",
+                        "бп": "bp",
+                        "бухгалтерия": "bp",
+                        "зуп": "zup",
+                        "зарплата и управление персоналом": "zup",
+                    }[match[1].lower()]
+                )
+        config = next(iter(matches)) if len(matches) == 1 else "unknown"
     system = step(
         "system",
-        "04-04" if in_1c else "04-03",
+        products[config],
         "Проверь данные и ограничения системы только по выданным материалам.",
         ["Версия, источники и их применимость", "Противоречия и вопросы владельцу"],
         [intake],
         facts=facts,
     )
+    inputs = [process, system]
+    if enhanced and procurement:
+        inputs.append(
+            step(
+                "open-orders",
+                "04-08",
+                "Сверь открытые заказы на дату среза по строкам.",
+                [
+                    "Документы, ключи и единицы",
+                    "Расчёт и исключения, недостаток данных",
+                ],
+                [system, process],
+            )
+        )
+    if "blocks" in brief:
+        group = brief["blocks"]
+        leader = group.get("leader", "04")
+        rows = []
+        for index, item in enumerate(group["items"], start=1):
+            key = step(
+                f"block-{index}",
+                group["code"],
+                item["task"],
+                [*item["checks"], "Критерий приёмки — " + item["criterion"]],
+                [intake],
+                operation=group["method"],
+                office_block=dict(
+                    index=index, total=len(group["items"]), leader=leader
+                ),
+            )
+            rows.append(dict(id=key, **item))
+        lead = step(
+            "consolidation",
+            leader,
+            "Сверь результаты prior с заданиями office_blocks по id. Дай по строке на блок. "
+            "Проверь границы, отметь противоречия и укажи, что вернуть исполнителю. "
+            "Новые исследования только предложи постановщику.",
+            [
+                f"Блок {i} — основание, выполнение критерия, отклонения и действие"
+                for i in range(1, len(rows) + 1)
+            ],
+            [row["id"] for row in rows],
+            operation="extension" if procurement and leader == "04" else None,
+            office_blocks=rows,
+        )
+        inputs.append(lead)
+        inputs.extend(row["id"] for row in rows)
     design = step(
         "design",
         "05-01",
         "Подготовь проект решения по принятым обследованиям.",
         ["Покрытие требований и исключения", "Интеграции, риски и критерии приёмки"],
-        [process, system],
+        inputs,
     )
     work = step(
         "work",
@@ -153,10 +328,12 @@ def plan(brief: dict, profiles: dict, revision: str) -> list[dict]:
         estimate = step(
             "estimate",
             "03-01",
-            "Составь расчёт по подтверждённым ставкам. Без ставок оставь суммы открытыми.",
+            "Ставки переданы для проверки. До независимой сверки решения оставь суммы открытыми. Покажи формулу и пробелы.",
             ["Объём и ставки с основанием", "Допущения и пробелы без вымышленных сумм"],
             [work],
-            rates=rates,
+            rates=[],
+            rates_for_review=rates,
+            rates_confirmed=False,
         )
         template = brief.get("template")
         final = step(
@@ -165,12 +342,12 @@ def plan(brief: dict, profiles: dict, revision: str) -> list[dict]:
             "Подготовь черновик КП по утверждённому бланку. Без бланка дай только карту полей. Не отправляй.",
             [
                 "Границы, этапы, условия приёмки",
-                "Цена только по расчёту с согласованными ставками",
+                "Цена открыта до проверки решения по ставкам",
                 "Укажи вопросы и необходимые решения основателя",
             ],
             [design, estimate],
             template=template,
-            rates_confirmed=bool(rates),
+            rates_confirmed=False,
         )
     step(
         "audit",
@@ -183,6 +360,14 @@ def plan(brief: dict, profiles: dict, revision: str) -> list[dict]:
         ],
         [intake, final],
     )
+    if enhanced:
+        # Keep primary conclusions available to the estimator and final reviewer.
+        for i, job in enumerate(jobs):
+            if (
+                job["code"] in {"03-01", "02-02", "14-01"}
+                and "office_block" not in job["data"]
+            ):
+                job["depends"] = [prev["id"] for prev in jobs[:i]]
     mapping = brief.get("routing", {})
     if not isinstance(mapping, dict) or mapping.keys() - {job["code"] for job in jobs}:
         raise ValueError("routing_codes")
@@ -197,4 +382,18 @@ def plan(brief: dict, profiles: dict, revision: str) -> list[dict]:
                 if pick(dict(code=code, **choice))["task_class"] == "visual":
                     raise ValueError("visual_requires_chat")
                 job["data"]["office_routing"] = choice
+    if enhanced:
+        for j in jobs:
+            _budget(j)
     return jobs
+
+
+def _budget(j):
+    overhead = len(
+        json.dumps(
+            dict(task=j["task"], checks=j["checks"], evidence=j["data"]),
+            ensure_ascii=False,
+        )
+    )
+    if overhead + 1000 * len(j["depends"]) + 5400 > 30000:
+        raise ValueError("split_context_before_start:" + j["code"])

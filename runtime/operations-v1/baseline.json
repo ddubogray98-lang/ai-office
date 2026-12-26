@@ -1,0 +1,118 @@
+{
+  "1c-syntax/bsl-language-server": {
+    "license": "NOASSERTION",
+    "sha": "1266f1ecdb64183e005170a2cdb777ec29df7fd0"
+  },
+  "FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec": {
+    "license": "NOASSERTION",
+    "sha": "2f0fe5c1e64b8bda2b86ad627c1bc94cabc0df59"
+  },
+  "GoogleChrome/lighthouse": {
+    "license": "Apache-2.0",
+    "sha": "f4d6ae061d5d8110794ab450d1e9957be8b9edea"
+  },
+  "HypothesisWorks/hypothesis": {
+    "license": "NOASSERTION",
+    "sha": "9047aba75c58f45d2d54c2e968c216041316fa7d"
+  },
+  "OpenRefine/OpenRefine": {
+    "license": "BSD-3-Clause",
+    "sha": "c4ba2e0a7b6483409e493168dd062ab326cf84f5"
+  },
+  "Pr-Mex/vanessa-automation": {
+    "license": "BSD-3-Clause",
+    "sha": "cf76a3acb09c00389ed6128771a4f9506786646c"
+  },
+  "agentskills/agentskills": {
+    "license": "Apache-2.0",
+    "sha": "83021e2be457a9b6679148719c1f6074f0ad975e"
+  },
+  "dbt-labs/dbt": {
+    "license": "Apache-2.0",
+    "sha": "296d1136b9b1232dc5ba5db851103dc2433e5b74"
+  },
+  "fivetran/great_expectations": {
+    "license": "Apache-2.0",
+    "sha": "8af0e83b93a538f6a7e6438efdaa892ad2fb4f00"
+  },
+  "golang/example": {
+    "license": "BSD-3-Clause",
+    "sha": "7f05d217867b2af52b0a28c6d1c91df97e1b5b39"
+  },
+  "golang/go": {
+    "license": "BSD-3-Clause",
+    "sha": "9affd0ffedd88def8409d99a04ac54a53fec1dc1"
+  },
+  "golang/sync": {
+    "license": "BSD-3-Clause",
+    "sha": "1f920df1e8fcf601d1aaf0f2ea500e1d2ccce105"
+  },
+  "golang/sys": {
+    "license": "BSD-3-Clause",
+    "sha": "cbc2f6131de562a16438d9f5b56a35495326bf55"
+  },
+  "golang/tools": {
+    "license": "BSD-3-Clause",
+    "sha": "505531a880e04a94d70ff66774a4ddb40834e8db"
+  },
+  "microsoft/playwright": {
+    "license": "Apache-2.0",
+    "sha": "08ed21cb8b9bf5257839baf867acffcb5a1e2ad4"
+  },
+  "microsoft/windows-rs": {
+    "license": "Apache-2.0",
+    "sha": "cdb96e7fe28ed59414ae756b7f5bd627a6d6f189"
+  },
+  "open-telemetry/opentelemetry-collector": {
+    "license": "Apache-2.0",
+    "sha": "b9b1982ddf5d86996b4edfd8a2c57de36e1eca42"
+  },
+  "openai/evals": {
+    "license": "NOASSERTION",
+    "sha": "8eac7a7de5215c907fbddc30efdaf316913eccdd"
+  },
+  "oss-review-toolkit/ort": {
+    "license": "Apache-2.0",
+    "sha": "2d10ecd8dc26561b7209a2c4d29c5df36db7e86a"
+  },
+  "pester/Pester": {
+    "license": "NOASSERTION",
+    "sha": "3c2bdb56b5f2af72b65d6d6b694aa0a9c1a5e7f6"
+  },
+  "pgbackrest/pgbackrest": {
+    "license": "NOASSERTION",
+    "sha": "1d7f3846367e1dff4e821bcc27865b7983a4bf61"
+  },
+  "prometheus/prometheus": {
+    "license": "Apache-2.0",
+    "sha": "e35825187246efe0da4728c9b1819c4392affcdc"
+  },
+  "psf/pyperf": {
+    "license": "MIT",
+    "sha": "1bedd093306efb31ff5b1eb0456dbce77e3fcf7e"
+  },
+  "rust-lang/book": {
+    "license": "NOASSERTION",
+    "sha": "0dc9b6b273e51160f839868c1b8287a4e4221cec"
+  },
+  "rust-lang/reference": {
+    "license": "Apache-2.0",
+    "sha": "e88e83147c199adbf35ebf3619278fb20d310037"
+  },
+  "rust-lang/rust-by-example": {
+    "license": "Apache-2.0",
+    "sha": "dcc14f912bf8790792a2df082eddc82ab2539229"
+  },
+  "rust-lang/rustlings": {
+    "license": "MIT",
+    "sha": "071854070ba8d1715e0c907a9e3fdca9e6e68dce"
+  },
+  "theory/pgtap": {
+    "license": "NOASSERTION",
+    "sha": "8b2e4800f68b8902612a3976f76851a7967b1295"
+  },
+  "tokio-rs/tokio": {
+    "license": "MIT",
+    "sha": "5b726c6fd0b058af3664fbbfd5fa20a75ebb73be"
+  }
+}

@@ -1,6 +1,14 @@
-# Release 1.1.0 test report
+# AI Office 2.0 · acceptance status
 
-[Русский](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/TESTS.md)
+On 27 December 2026, the candidate installed in clean amd64 containers with system packages preinstalled on Debian 13, Ubuntu 24.04 and Ubuntu 26.04. Checks covered both accounts, 164 profile and operation combinations per account, 76 roles, MCP connectivity and reading queue status.
+
+For the upgrade rehearsal we restored the two application trees from 1.1.0 while keeping the test databases. Each system passed plan, apply, repeat plan, rollback to 1.1.0 and reapply. On Debian we also restored the two differing 1.0.0 files and tested the two-step upgrade through 1.1.0. Nine test groups passed after upgrade. Unit tests covered interruption and error handling.
+
+A full VM reboot, owner sign-in, live inference on a fresh install and full VM recovery remain unverified. The public library includes notes and references. Private archives are excluded. Handoff acknowledgement and evidence checks run in the CLI. Trusted founders have database access outside that interface.
+
+## Release 1.1.0 test report
+
+[Русский](TESTS.md)
 
 Each distribution ran in a separate clean amd64 container. We provisioned OS packages first and used the installer’s container-test mode. A fourth container started with the public v1.0.0 tag to exercise the upgrade. No live company data was mounted.
 
