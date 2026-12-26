@@ -18,7 +18,7 @@
 sudo apt-get update
 sudo apt-get install -y git ca-certificates
 sudo git clone --no-checkout https://github.com/ddubogray98-lang/ai-office.git /opt/ai-office-2.0.0
-sudo git -C /opt/ai-office-2.0.0 checkout --detach refs/tags/v2.0.0
+sudo git -C /opt/ai-office-2.0.0 checkout --detach refs/tags/v2.0.0-rc.1
 sudo git -C /opt/ai-office-2.0.0 rev-parse HEAD
 sudo git -C /opt/ai-office-2.0.0 status --short
 ```

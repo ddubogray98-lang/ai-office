@@ -36,7 +36,7 @@ The [first project walkthrough](docs/WORKFLOW.en.md) uses fictional inventory da
 
 Copy this into a coding agent that has terminal access and permission to administer a **fresh, dedicated Linux VM**.
 
-> Install AI Office v2.0.0 from https://github.com/ddubogray98-lang/ai-office on my dedicated VM. Read the deployment guide, check the host, and run the installation plan first. If the checks pass, install and verify both workspaces. Help me sign in and try the sample project. Tell me which checks still need my input.
+> Install AI Office v2.0.0-rc.1 from https://github.com/ddubogray98-lang/ai-office on my dedicated VM. Read the deployment guide, check the host, and run the installation plan first. If the checks pass, install and verify both workspaces. Help me sign in and try the sample project. Tell me which checks still need my input.
 
 | Server | Starting point |
 |---|---|
