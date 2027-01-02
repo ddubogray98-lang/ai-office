@@ -6,6 +6,17 @@ AI Office is a self-hosted workspace for people who run projects with Codex agen
 
 **You share the work. Each person keeps their own Codex account, keys, and conversations.**
 
+## Why it matters
+
+When a decision lives in one person's chat, the next person has to reconstruct it. We built AI Office so a small team can hand off a project between people and agents without forwarding private conversations. PostgreSQL keeps the decision history, and Git keeps the documents behind it. A reviewer can check the source, flag a missing fact and send the task back. A teammate opening a fresh chat can then see what changed and what still needs a decision. You can try that handoff with the [training project](docs/WORKFLOW.en.md) before bringing in any client data.
+
+## Choose a version
+
+| Version | Where to start |
+|---|---|
+| [1.1.0 · stable](https://github.com/ddubogray98-lang/ai-office/releases/tag/v1.1.0) | Start here for the installation guide and walkthrough below. |
+| [2.0.0-rc.1 · preview](https://github.com/ddubogray98-lang/ai-office/releases/tag/v2.0.0-rc.1) | Try role-specific methods and compare alternative solutions on a test VM. Check the [upgrade rehearsals and remaining gaps](https://github.com/ddubogray98-lang/ai-office/blob/v2.0.0-rc.1/docs/TESTS.en.md). |
+
 ## “We’re three units short. Has anyone checked what’s already on order?”
 
 Imagine you and a business partner are helping a warehouse automate purchasing. You spend the evening working through a stock report with an AI analyst. In the morning, your partner opens a fresh chat and asks the operations lead what’s ready to approve.
@@ -59,5 +70,11 @@ You can start alone. The second account stays unused until your teammate connect
 ### Before you bring in client data
 
 Project records live on your server. When an agent calls a model, the provider processes the submitted material. Use data you’re authorized to share. A reviewed draft still needs the appropriate business approval before anyone sends a proposal, places an order, or changes a client system.
+
+## Maintenance and license
+
+Maintained by [@ddubogray98-lang](https://github.com/ddubogray98-lang). To [report a problem](https://github.com/ddubogray98-lang/ai-office/issues), include the release, OS, steps to reproduce, expected result and observed result. Use synthetic examples and remove secrets and customer details.
+
+AI Office is available under the [MIT License](LICENSE). Third-party software and linked publications retain their own terms.
 
 [Installation and upgrades](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/INSTALL.en.md) · [Connection guide](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/CONNECT.en.md) · [Test results and limits](https://github.com/ddubogray98-lang/ai-office/blob/v1.1.0/docs/TESTS.en.md)
