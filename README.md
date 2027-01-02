@@ -8,7 +8,9 @@ AI Office is a self-hosted workspace for people who run projects with Codex agen
 
 ## Why it matters
 
-When a decision lives in one person's chat, the next person has to reconstruct it. We built AI Office so a small team can hand off a project between people and agents without forwarding private conversations. PostgreSQL keeps the decision history, and Git keeps the documents behind it. A reviewer can check the source, flag a missing fact and send the task back. A teammate opening a fresh chat can then see what changed and what still needs a decision. You can try that handoff with the [training project](docs/WORKFLOW.en.md) before bringing in any client data.
+We're two co-founders who use AI Office across four real projects. When one of us picks up where the other left off, it helps to know what we decided and why.
+
+AI Office keeps the decision history in PostgreSQL and the supporting documents in Git. Either of us can open a fresh chat, check the evidence and see which questions are still open. We can ask an agent to investigate a gap without sharing our private conversations. You can try the same handoff with the [training project](docs/WORKFLOW.en.md) using sample data.
 
 ## What's new in 2.1
 
