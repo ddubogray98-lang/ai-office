@@ -1,0 +1,21 @@
+{
+  "project": "sample-series",
+  "goal": "Verify the sample total",
+  "basis": "Synthetic training fixture",
+  "label": "check-1",
+  "until": "2030-01-01T00:00:00Z",
+  "steps": [
+    {
+      "key": "sum",
+      "code": "04-07",
+      "task": "Check the sum of the three synthetic values.",
+      "checks": [
+        "Give the sum and cite the series."
+      ],
+      "needs": [],
+      "read": [
+        "statistics"
+      ]
+    }
+  ]
+}

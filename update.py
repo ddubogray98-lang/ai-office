@@ -1,4 +1,4 @@
-"""Guarded public application updates. No database migrations."""
+"""Guarded public application updates. Rollback preserves additive flow data."""
 
 import argparse
 import hashlib
@@ -199,15 +199,20 @@ def restore(folder):
     print("Restored 1.0.0 application files. Databases unchanged.", flush=True)
 
 
-TARGET = "2.0.0"
+PREVIEW = "2.0.0"
+TARGET = "2.1.0"
 BASELINE = "ecaf81e1c493de27543d7416a19935f365b63bf3"
+RC_COMMIT = "ee52411efeb769606b0698213c09850d64ea4cd5"
 OPS = "operations-v1/"
 SKILLS = "Компания/.agents/skills/"
-ROOTS = (OPS, SKILLS)
+ROOTS = (OPS, SKILLS, "hooks-v1/")
 COMMANDS = {OPS + name for name in ("office", "staff", "office-chat", "office-models")}
+FLOW = OPS + "office-flow"
+FLOW_SQL = OPS + "flow12.sql"
 SERVICES = ("office-background@ai-first.service", "office-background@ai-second.service")
 MANIFEST = "release-files.json"
-BASELINE_HASH = "2a070042e4460f15e40de980d1012df4ec15fe1a59bb34580eed020985353dca"
+BASELINE_HASH = "71cddd5c7132431d1376c6c3a922927a2c9a49f79045da7c82f2ea83f877589c"
+RC_HASH = "e0d78861a84db269e2725d1eb51bfc7342120024192e839a04229dad0c9d99d1"
 
 
 def digest(data):
@@ -227,7 +232,7 @@ def validate_name(name):
         "Unsafe release path: " + name,
     )
     require(
-        name in COMMANDS
+        name in COMMANDS or name in (FLOW, FLOW_SQL)
         or Path(name).suffix
         in (".json", ".py", ".md", ".csv", ".txt", ".yaml", ".service", ".timer"),
         "Unsupported file: " + name,
@@ -271,8 +276,10 @@ def git_inventory(reference=None):
 
 def generate():
     before, after = git_inventory(BASELINE), git_inventory()
-    data = {"source": NEW, "target": TARGET, "before": before, "after": after}
-    validate(data)
+    data = {"source": NEW, "target": TARGET, "before": before, "after": after,
+            "preview": git_inventory(RC_COMMIT)}
+    for version in (NEW, PREVIEW):
+        validate(data, version)
     sys.stdout.buffer.write(
         (json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode()
     )
@@ -294,8 +301,10 @@ def read_tree(path, name):
     return file.read_bytes()
 
 
-def validate(data):
-    before, after = data["before"], data["after"]
+def validate(data, version=NEW):
+    require(version in (NEW, PREVIEW), "Unsupported source")
+    before = data["preview"] if version == PREVIEW else data["before"]
+    after = data["after"]
     require(
         data["source"] == NEW
         and data["target"] == TARGET
@@ -303,8 +312,9 @@ def validate(data):
         "Invalid release manifest",
     )
     require(
-        digest(json.dumps(before, sort_keys=True).encode()) == BASELINE_HASH,
-        "Unknown 1.1.0 file set",
+        digest(json.dumps(before, sort_keys=True).encode())
+        == (RC_HASH if version == PREVIEW else BASELINE_HASH),
+        "Unknown file set for " + version,
     )
     for table in (before, after):
         for name, value in table.items():
@@ -319,8 +329,9 @@ def validate(data):
     return before, after
 
 
-def release():
-    before, after = validate(json.loads((SRC / MANIFEST).read_bytes()))
+def release(version=NEW):
+    manifest = json.loads((SRC / MANIFEST).read_bytes())
+    before, after = validate(manifest, version)
     runtime = SRC / "runtime"
     found = set()
     for tree in ROOTS:
@@ -367,7 +378,7 @@ def permissions(name):
         import grp
 
         return 0o640, grp.getgrnam("ai-docs").gr_gid
-    return (0o755 if name in COMMANDS else 0o644), 0
+    return (0o755 if name in COMMANDS or name == FLOW else 0o644), 0
 
 
 def install_file(name, body):
@@ -398,8 +409,8 @@ def pg_major():
     return major
 
 
-def stage(before, after):
-    out = backup_directory(NEW)
+def stage(before, after, version=NEW):
+    out = backup_directory(version)
     for name, expected_sha in before.items():
         dest = out / name
         dest.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -421,16 +432,22 @@ def workers(action):
         subprocess.run(["systemctl", action, *SERVICES], check=True, timeout=100)
 
 
-def recovery_data(folder):
+def source_version(folder):
     require(
-        folder.startswith("office-1.1.0-") and Path(folder).name == folder,
+        folder.startswith((f"office-{NEW}-", f"office-{PREVIEW}-"))
+        and Path(folder).name == folder,
         "Invalid backup",
     )
+    return folder.split("-")[1]
+
+
+def recovery_data(folder):
+    version = source_version(folder)
     out = STORE / folder
     trusted(STORE, True)
     trusted(out, True)
     trusted(out / MANIFEST)
-    before, after = validate(json.loads((out / MANIFEST).read_bytes()))
+    before, after = validate(json.loads((out / MANIFEST).read_bytes()), version)
     copies = {}
     for name, sha in before.items():
         body = read_tree(out, name)
@@ -454,19 +471,24 @@ def restore_release(folder):
             )
             file.unlink()
             sync_dir(file.parent)
-    atomic(VERSION, (NEW + "\n").encode())
+    version = source_version(folder)
+    atomic(VERSION, (version + "\n").encode())
     inspect_release(before, after)
     workers("start")
     verify()
     record("restored", folder)
-    print("Restored 1.1.0 application files. Databases unchanged.")
+    print("Restored", version, "application files. Additive database changes retained.")
+
+
+def init_flow():
+    subprocess.run(["bash", SRC / "database.sh", "flow-init"], cwd=SRC, check=True, timeout=90)
 
 
 def upgrade(cmd, version, state):
     if cmd == "rollback":
         require(
             state.get("phase") in ("stopping", "applying", "restoring", "applied"),
-            "No 2.0 update to roll back",
+            "No 2.1 update to roll back",
         )
         folder = state["folder"]
         before, after, _ = recovery_data(folder)
@@ -483,7 +505,7 @@ def upgrade(cmd, version, state):
         workers("stop")
         restore_release(folder)
         return
-    before, after = release()
+    before, after = release(NEW if version == TARGET else version)
     if version == TARGET:
         inspect_release(after, after)
         print("Already current. No files changed.")
@@ -492,14 +514,14 @@ def upgrade(cmd, version, state):
     inspect_release(before, after)
     idle()
     changed = [name for name in after if before.get(name) != after[name]]
-    print("Upgrade", NEW, "to", TARGET, "Backup under", STORE)
-    print("Stop and restart both background workers. No database migrations.")
+    print("Upgrade", version, "to", TARGET, "Backup under", STORE)
+    print("Restart both workers. Add flow12 schema and roster entry 05-08. Rollback retains data.")
     for name in changed:
         print("Replace" if name in before else "Add", name)
     if cmd == "plan":
         return
     verify()
-    folder = stage(before, after)
+    folder = stage(before, after, version)
     needed = sum((SRC / "runtime" / name).stat().st_size for name in changed)
     require(
         shutil.disk_usage(BASE).free >= needed + 16 * 1024 * 1024, "Not enough space"
@@ -521,6 +543,7 @@ def upgrade(cmd, version, state):
             require(digest(body) == after[name], "Release changed: " + name)
             install_file(name, body)
         inspect_release(after, after)
+        init_flow()
         atomic(VERSION, (TARGET + "\n").encode())
         workers("start")
         verify()
@@ -543,7 +566,7 @@ def transition(cmd):
             if os.path.lexists(marker):
                 trusted(marker)
         version = VERSION.read_text().strip() if VERSION.exists() else OLD
-        require(version in (TARGET, NEW, OLD), "No upgrade path from " + version)
+        require(version in (TARGET, PREVIEW, NEW, OLD), "No upgrade path from " + version)
         print(f"Installed {version}, package {TARGET}", flush=True)
         state = json.loads(STATE.read_text()) if STATE.exists() else {}
         require(
@@ -557,7 +580,7 @@ def transition(cmd):
         legacy_rollback = cmd == "rollback" and state.get("folder", "").startswith(
             "office-1.0.0-"
         )
-        if version == TARGET or (version == NEW and not legacy_rollback):
+        if version in (TARGET, PREVIEW) or (version == NEW and not legacy_rollback):
             return upgrade(cmd, version, state)
         if cmd == "rollback":
             require(
@@ -622,6 +645,7 @@ if __name__ == "__main__":
     if command == "manifest":
         generate()
     elif command == "validate":
+        validate(json.loads((SRC / MANIFEST).read_bytes()), PREVIEW)
         release()
         print("Verified package contents", TARGET)
     elif command == "check":

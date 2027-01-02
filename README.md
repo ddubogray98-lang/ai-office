@@ -1,4 +1,4 @@
-# AI Office 2.0
+# AI Office 2.1
 
 **English** · [Русский](README.ru.md) &nbsp; / &nbsp; [Install](docs/INSTALL.en.md) · [First project](docs/WORKFLOW.en.md)
 
@@ -6,13 +6,21 @@ AI Office is a self-hosted workspace for people who run projects with Codex agen
 
 **You share the work. Each person keeps their own Codex account, keys, and conversations.**
 
-## What changes in 2.0
+## Why it matters
 
-**Release candidate.** See [acceptance status](docs/TESTS.en.md) before choosing a build. Use a published tag or a reviewed commit on an isolated test VM.
+When a decision lives in one person's chat, the next person has to reconstruct it. We built AI Office so a small team can hand off a project between people and agents without forwarding private conversations. PostgreSQL keeps the decision history, and Git keeps the documents behind it. A reviewer can check the source, flag a missing fact and send the task back. A teammate opening a fresh chat can then see what changed and what still needs a decision. You can try that handoff with the [training project](docs/WORKFLOW.en.md) before bringing in any client data.
+
+## What's new in 2.1
+
+[Stable 1.1.0](https://github.com/ddubogray98-lang/ai-office/releases/tag/v1.1.0) · [2.1 release candidate](https://github.com/ddubogray98-lang/ai-office/releases/tag/v2.1.0-rc.1) · [Test coverage](docs/TESTS.en.md)
+
+Which reports actually need a decision? The new interface specialist (05-08) starts with data quality, the person deciding and the action they can take. The specialist tests the task before discussing visual polish.
+
+For multi-step work, owners can register a project, inspect a plan, track dependencies and see why a step needs attention. Start with the [eight-role offline demo](docs/FLOWS.en.md). Automated scheduling stays off until you configure it. Use a dedicated test VM for this candidate.
 
 An analyst can now look up a method, compare alternatives and explain which new fact would change the recommendation. In the example below, an incoming shipment may close the gap before you place another order.
 
-The 76 profiles share 71 skills. Four cover daily operations and 64 organize 417 practices by role. Three additions cover Rust, Go and exercises for existing staff. Rust and Go focus on calculations over values already in memory. They add no services or externally callable modules.
+The 77 profiles share 72 skills. Four cover daily operations and 64 organize 417 practices by role. One covers interface research. Three additions cover Rust, Go and exercises for existing staff. Rust and Go focus on calculations over values already in memory. They add no services or externally callable modules.
 
 The [practice guide](docs/WORKFLOW.en.md) covers 29 pinned repositories. You can manually check for changes. Full upstream archives are excluded. Each proposed revision needs review before use.
 
@@ -36,7 +44,7 @@ The [first project walkthrough](docs/WORKFLOW.en.md) uses fictional inventory da
 
 Copy this into a coding agent that has terminal access and permission to administer a **fresh, dedicated Linux VM**.
 
-> Install AI Office v2.0.0-rc.1 from https://github.com/ddubogray98-lang/ai-office on my dedicated VM. Read the deployment guide, check the host, and run the installation plan first. If the checks pass, install and verify both workspaces. Help me sign in and try the sample project. Tell me which checks still need my input.
+> Install AI Office v2.1.0-rc.1 from https://github.com/ddubogray98-lang/ai-office on my dedicated VM. Read the deployment guide, check the host, and run the installation plan first. If the checks pass, install and verify both workspaces. Help me sign in and try the sample project. Tell me which checks still need my input.
 
 | Server | Starting point |
 |---|---|
@@ -48,7 +56,7 @@ You can start alone. The second account stays unused until your teammate connect
 
 **Already have a server?** Give your agent the [SSH setup guide for Codex](docs/REMOTE.en.md) to connect this computer to your existing workspace.
 
-**Upgrading?** Follow the [upgrade guide](docs/INSTALL.en.md). The path is 1.0.0 → 1.1.0 → 2.0.0. The last step restarts both workers.
+**Upgrading?** Follow the [upgrade guide](docs/INSTALL.en.md). The path is 1.0.0 → 1.1.0 → 2.1.0. The last step restarts both workers.
 
 ## How the team works
 
@@ -63,11 +71,17 @@ You can start alone. The second account stays unused until your teammate connect
 |---|---|
 | Project memory | PostgreSQL for decisions, revisions, personal inboxes, and task history. A separate training database holds the sample project. |
 | Documents | 13 shared Git repositories, a working copy of each for both owners, and versioned document snapshots. |
-| Roles | 15 lead profiles and 61 specialist profiles. Analysis, architecture, and finance each have a lead and a specialist with isolated execution. Other profiles are available for drafting. |
-| Codex integration | 7 Model Context Protocol (MCP) servers, 71 skills, and 6 hook events. The bundled roles and operating procedures are written in Russian. |
+| Roles | 15 lead profiles and 62 specialist profiles. Analysis, architecture, and finance each have a lead and a specialist with isolated execution. Other profiles are available for drafting. |
+| Codex integration | 7 Model Context Protocol (MCP) servers, 72 skills, and 6 hook events. The bundled roles and operating procedures are written in Russian. |
 
 ### Before you bring in client data
 
 Project records live on your server. When an agent calls a model, the provider processes the submitted material. Use data you’re authorized to share. A reviewed draft still needs the appropriate business approval before anyone sends a proposal, places an order, or changes a client system.
+
+## Maintenance and license
+
+Maintained by [@ddubogray98-lang](https://github.com/ddubogray98-lang). To [report a problem](https://github.com/ddubogray98-lang/ai-office/issues), include the release, OS, steps to reproduce, expected result and observed result. Use synthetic examples and remove secrets and customer details.
+
+AI Office is available under the [MIT License](LICENSE). Third-party software and linked publications retain their own terms.
 
 [Installation and upgrades](docs/INSTALL.en.md) · [Connection guide](docs/CONNECT.en.md) · [Test results and limits](docs/TESTS.en.md)

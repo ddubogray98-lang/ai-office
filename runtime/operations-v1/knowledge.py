@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 VERSION = "30.1"
-SHA256 = "7339ed34607c10332040b383008a7854852450783ce9c7e6a6e0b87e20e1c6ea"
+SHA256 = "18eeac5a315ae334ac8a86d16036fffdae119e508bf7fdea68e24f7c34edc468"
 
 
 def _read(name, expected):

@@ -966,5 +966,37 @@
       "text": "Сравни передачу исходного документа, минимальной выдержки и групповой сводки. Составь допустимый перечень сведений для адресата. На синтетических данных проверь текст, подписи диаграмм и имена вложений. Если сочетание деталей раскрывает лишнее, укрупни группы или оставь вывод без первичных данных и повтори проверку.",
       "section": "AI RMF, Map и Measure"
     }
+  ],
+  "05-08": [
+    {
+      "title": "The Government Data Quality Framework",
+      "section": "Практика исследования интерфейса",
+      "text": "Оценивать пригодность данных для решения. Проверять актуальность и полноту отдельно. Если событие пришло поздно, оно годится для истории, но может быть опасным основанием для действия.",
+      "url": "https://www.gov.uk/government/publications/the-government-data-quality-framework/the-government-data-quality-framework"
+    },
+    {
+      "title": "Learning about users and their needs",
+      "section": "Практика исследования интерфейса",
+      "text": "Исследовать текущую задачу, обстоятельства и препятствия. Наблюдать, как человек обходится сегодня. Учитывать тех, кто перестал пользоваться сервисом.",
+      "url": "https://www.gov.uk/service-manual/user-research/start-by-learning-user-needs"
+    },
+    {
+      "title": "Using moderated usability testing",
+      "section": "Практика исследования интерфейса",
+      "text": "Дать цель без подсказок интерфейса. Записывать поведение, дословные затруднения и вмешательство ведущего. Отдельно проверять доступность.",
+      "url": "https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing"
+    },
+    {
+      "title": "How to set performance metrics for your service",
+      "section": "Практика исследования интерфейса",
+      "text": "Связать гипотезу с исходным уровнем и измеримым исходом. Разделять сегменты. Если источник меняется, пересмотреть сопоставимость показателей.",
+      "url": "https://www.gov.uk/service-manual/measuring-success/how-to-set-performance-metrics-for-your-service"
+    },
+    {
+      "title": "WCAG 2.2 — Animation from Interactions",
+      "section": "Практика исследования интерфейса",
+      "text": "На заключительном этапе исключить лишнее движение. Для анимации по действию пользователя предусмотреть отключение, за исключением необходимой для функции.",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html"
+    }
   ]
 }

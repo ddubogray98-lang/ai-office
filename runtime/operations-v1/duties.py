@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-VERSION = "15b23302710d6b7a374189b156624446dd60ed7a4c42a9ac2a465969632f0dc8"
+VERSION = "2829a622a80a84b83bf5b6b9a44453d2a2a7bf91d8567d4cd67acb612538fe63"
 _raw = Path(__file__).with_name("duties.json").read_bytes().replace(b"\r\n", b"\n")
 if hashlib.sha256(_raw).hexdigest() != VERSION:
     raise ValueError("duties_changed")

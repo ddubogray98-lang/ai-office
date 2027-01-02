@@ -6,7 +6,9 @@ from pathlib import Path
 
 VERSION = "3bd0858f98e48bb9ee4936c9f7738216ffeb570bdabc1f638bf68f16f1075531"
 raw = Path(__file__).with_name("methods.json").read_bytes()
-if hashlib.sha256(raw).hexdigest() != VERSION:
+# Keep the original operation stamps valid for queued work from 2.0.
+CATALOG_SHA = "6da624b981bcd64ba0441988183bef594abef14a58f656a15e2af37ed2170374"
+if hashlib.sha256(raw).hexdigest() != CATALOG_SHA:
     raise ValueError("methods_changed")
 library = json.loads(raw)
 
@@ -14,7 +16,7 @@ library = json.loads(raw)
 def select(code, name):
     if not isinstance(name, str) or name not in library[code]:
         raise ValueError("unknown_operation")
-    return dict(code=code, name=name, version=VERSION)
+    return dict(code=code, name=name, version=CATALOG_SHA if code == "05-08" else VERSION)
 
 
 def verify(code, data):

@@ -20,7 +20,7 @@ def encode(data):
 
 
 def fake():
-    codes = [f"{i:02}" for i in range(1, 77)]
+    codes = [f"{i:02}" for i in range(1, 78)]
     choice = dict(
         question="storage",
         options=["local", "remote"],

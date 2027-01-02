@@ -1,3 +1,13 @@
+# AI Office 2.1 release candidate
+
+- 27 tests passed on Windows and Debian. Six additional checks covered the leading memory directive, including a phrase inside a longer assignment.
+- Debian 13 / PostgreSQL 17 passed a fresh container installation of the initial candidate. The final review then tightened manual review, registry ownership, passport validation and checkpoint retries. A clean boot of the final revision on a full VM remains untested.
+- Ubuntu 24.04 / PostgreSQL 16 upgraded from 1.1.0, rolled back and reapplied. On this intermediate build the synthetic job reached completion. A missing project caused a checkpoint retry. After registration the checkpoint received a receipt.
+- Ubuntu 26.04 / PostgreSQL 18 upgraded from 2.0.0-rc.1, rolled back and reapplied with the final passport check. Both owners passed verification. The [example portfolio](flow/portfolio.json) rejected a missing passport before dispatch. After registration it reached complete with a verified sum of 15 and a memory receipt.
+- Queue and PostgreSQL operations used disposable containers. Model responses were test doubles. The optional scheduler units passed static validation. Live model authentication, timer execution under a running systemd, VM reboot and disaster recovery remain outside these tests.
+
+[Run the example](FLOWS.en.md)
+
 # AI Office 2.0 · acceptance status
 
 On 27 December 2026, the candidate installed in clean amd64 containers with system packages preinstalled on Debian 13, Ubuntu 24.04 and Ubuntu 26.04. Checks covered both accounts, 164 profile and operation combinations per account, 76 roles, MCP connectivity and reading queue status.

@@ -4,7 +4,7 @@
 
 One founder has spent the afternoon working out when to replenish stock. The other opens a new chat the next morning. What did we decide? What evidence did we use? What still needs checking?
 
-AI Office 2.0.0 lets the second founder answer those questions from shared records while the original conversation stays private. The model processes the request, the role defines the scope, and the server checks permissions and records results. Switching models leaves the assignment intact.
+AI Office 2.1.0 lets the second founder answer those questions from shared records while the original conversation stays private. The model processes the request, the role defines the scope, and the server checks permissions and records results. Switching models leaves the assignment intact.
 
 The built-in skills and staff conversations are in Russian. You can ask your agent to explain results in English. Keep the Cyrillic folder names and command paths exactly as shown.
 
@@ -38,7 +38,7 @@ A queue transition and a company decision have separate records. Check both when
 
 Assign project leadership as needed. For five independent exports, a lead can issue five assignments to the same specialist profile with different input files. The queue controls concurrency. Two people editing the same document section still need to compare revisions.
 
-The catalogue contains 15 leadership profiles and 61 specialisations. Running an assignment also requires permission, an available model, and a supported execution route. On the server, inspect the catalogue and prepare the 1C analyst profile without calling a model.
+The catalogue contains 15 leadership profiles and 62 specialisations. Running an assignment also requires permission, an available model, and a supported execution route. On the server, inspect the catalogue and prepare the 1C analyst profile without calling a model.
 
 ```bash
 /srv/ai-office/operations-v1/staff catalog
@@ -167,14 +167,14 @@ A good handover lets the next founder find the same evidence in a fresh chat, se
 
 ## Practice with the 2.0 skills
 
-Choose one exercise from [Rust](../runtime/Компания/.agents/skills/office-rust/references/exercises.md), [Go](../runtime/Компания/.agents/skills/office-go/references/exercises.md) or the [role workshop](../runtime/Компания/.agents/skills/office-professional/references/exercises.md). The 71 skills include four operational guides, 64 role guides covering 417 practices and these three additions. They use the existing 76 profiles. The language exercises process values in memory only. Compare two algorithms on identical synthetic inputs, check a boundary case and explain when the preferred option changes. Give the reviewer a different input after the answer is recorded. The public rubrics are suitable for practice. Use private questions for a blind examination.
+Choose one exercise from [Rust](../runtime/Компания/.agents/skills/office-rust/references/exercises.md), [Go](../runtime/Компания/.agents/skills/office-go/references/exercises.md) or the [role workshop](../runtime/Компания/.agents/skills/office-professional/references/exercises.md). The 72 skills include the interface method, four operational guides, 64 role guides covering 417 practices and these three additions. They use the existing 77 profiles. The language exercises process values in memory only. Compare two algorithms on identical synthetic inputs, check a boundary case and explain when the preferred option changes. Give the reviewer a different input after the answer is recorded. The public rubrics are suitable for practice. Use private questions for a blind examination.
 
 ### Check the 29 sources manually
 
 From the reviewed source directory, run the following command as a regular user with outbound GitHub access. It prints a JSON report. It neither downloads full archives nor updates installed skills.
 
 ```bash
-python3 -I /opt/ai-office-2.0.0/runtime/operations-v1/source_watch.py
+python3 -I /opt/ai-office-2.1.0/runtime/operations-v1/source_watch.py
 ```
 
 Exit code 2 means at least one source was unavailable. Check revision and license changes, review the affected exercise and rerun it before approving a revision. A successful request alone establishes no rights to redistribute content.

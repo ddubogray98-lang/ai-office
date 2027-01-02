@@ -13,7 +13,7 @@ import runpy
 ROOT = Path(__file__).resolve().parent
 methods = runpy.run_path(str(ROOT / "methods.py"))
 REV = "2482e4e"
-SUM = "f430453e5543b0367d5ede22729cebb871468da6c79e056b7ce5170f39609720"
+SUM = "99d1e3733e3257d9b90b53ef83762f6f2498010ee396a334365df44e04f9b979"
 USER = pwd.getpwuid(os.getuid()).pw_name
 if USER not in {"ai-first", "ai-second"}:
     raise PermissionError("founder_only")

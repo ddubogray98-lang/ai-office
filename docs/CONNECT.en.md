@@ -4,7 +4,7 @@
 
 Once your administrator has installed AI Office, each founder connects from their own computer. Both people can open the same project, see the same decisions, and pick up each other’s work. Each person keeps their own SSH key, Codex sign-in, and chat history.
 
-This guide covers AI Office 2.0.0 on a dedicated amd64 VM with systemd. The client can run on Windows, Linux, or macOS. The server components depend on the distribution.
+This guide covers AI Office 2.1.0 on a dedicated amd64 VM with systemd. The client can run on Windows, Linux, or macOS. The server components depend on the distribution.
 
 | Server OS | Python | PostgreSQL |
 |---|---|---|

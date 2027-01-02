@@ -77,7 +77,7 @@ done
 install -d -m755 "$base"
 cp -R runtime/. "$base/"
 chmod -R u=rwX,go=rX "$base"
-chmod 755 "$base"/operations-v1/{office,staff,office-chat,office-models}
+chmod 755 "$base"/operations-v1/{office,staff,office-chat,office-models,office-flow}
 install -d -o ai-pg -g ai-pg -m700 "$base/postgresql"
 install -d -o ai-vault -g ai-docs -m2750 "$base/document-store"
 install -d -m700 "$base"/{first,second}
@@ -108,7 +108,7 @@ else
   runuser -u ai-pg -- "$pg/pg_ctl" -D "$base/postgresql" -l "$base/postgresql/test.log" -o "-h '' -k /run/ai-office-db -p 55439" -w start
 fi
 bash database.sh
-printf '2.0.0\n' > "$base/.office-version"
+printf '2.1.0\n' > "$base/.office-version"
 if [[ $mode == install ]]; then
   mapfile -t socket_units < "$base/sockets.list"
   systemctl enable --now "${socket_units[@]}" office-background@ai-{first,second}.service office-models@ai-{first,second}.timer

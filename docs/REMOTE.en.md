@@ -28,23 +28,23 @@ Follow the [key generation instructions](CONNECT.en.md#3-create-your-personal-ke
 In a root shell, the administrator creates `/root/office-enrollment` with mode 700 and saves the public line in a new file at `/root/office-enrollment/office-owner.pub`. The root shell handles input redirection in both commands below. The helper itself runs as the selected owner without root privileges. Back up the existing access list first. The input file must contain one Ed25519 public key. Replace the fingerprint placeholder with the verified value.
 
 ```bash
-sudo -u ai-first python3 -I /opt/ai-office-2.0.0/remote.py enroll 'SHA256:REPLACE_WITH_OWNER_FINGERPRINT' --owner first < /root/office-enrollment/office-owner.pub
+sudo -u ai-first python3 -I /opt/ai-office-2.1.0/remote.py enroll 'SHA256:REPLACE_WITH_OWNER_FINGERPRINT' --owner first < /root/office-enrollment/office-owner.pub
 ```
 
 Review the result. To add the key, repeat the check with the explicit apply flag.
 
 ```bash
-sudo -u ai-first python3 -I /opt/ai-office-2.0.0/remote.py enroll 'SHA256:REPLACE_WITH_OWNER_FINGERPRINT' --owner first --apply < /root/office-enrollment/office-owner.pub
+sudo -u ai-first python3 -I /opt/ai-office-2.1.0/remote.py enroll 'SHA256:REPLACE_WITH_OWNER_FINGERPRINT' --owner first --apply < /root/office-enrollment/office-owner.pub
 ```
 
 The helper adds a single line without a comment. Running it again with the same key leaves the existing entry in place. If that key already has access restrictions, review the conflict manually. If your agent cannot reach the server, give the administrator the assigned login, public key line, confirmed fingerprint, and both commands. Keep tokens private. The administrator does not need the owner’s password.
 
 ### 3. Prepare the SSH profile on the laptop
 
-If you have a local copy of the release at `/opt/ai-office-2.0.0`, use the following command to print a profile. Substitute your actual hostname and port. On Windows, use the absolute path to the downloaded script with your local Python 3 interpreter, or [write the profile by hand](CONNECT.en.md#5-test-ssh-from-your-computer). The `profile` command only prints text.
+If you have a local copy of the release at `/opt/ai-office-2.1.0`, use the following command to print a profile. Substitute your actual hostname and port. On Windows, use the absolute path to the downloaded script with your local Python 3 interpreter, or [write the profile by hand](CONNECT.en.md#5-test-ssh-from-your-computer). The `profile` command only prints text.
 
 ```bash
-python3 /opt/ai-office-2.0.0/remote.py profile office.example.org --port 22 --owner first
+python3 /opt/ai-office-2.1.0/remote.py profile office.example.org --port 22 --owner first
 ```
 
 For an assigned bastion, verify its profile first, then add `--jump office-bastion`. Back up your SSH client configuration and add the block once, taking existing `Host` and `Match` rules into account. Confirm that `IdentityFile` points to your local key. Inspect the output of `ssh -G` and compare the server fingerprint on first login against the value received through an independent channel. Once verified, set `StrictHostKeyChecking yes`. If the key has a passphrase, unlock it in the local SSH agent available to Codex.

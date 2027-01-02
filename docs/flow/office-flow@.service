@@ -1,0 +1,15 @@
+[Unit]
+Description=AI Office project supervisor %i
+After=ai-office-db.service
+[Service]
+Type=oneshot
+User=%i
+ExecStart=/srv/ai-office/operations-v1/office-flow tick
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=220M
+TimeoutStartSec=55
+UMask=0077

@@ -60,6 +60,24 @@ def _get(db, call, staff, key):
     return job
 
 
+def _ordinary(data):
+    """Managed steps must follow their run's source checks and decision gates."""
+    if "office_flow" in data:
+        raise ValueError("managed_use_office_flow")
+
+
+def _management_call(call):
+    def checked(db, cmd, payload):
+        if cmd == "submit":
+            _ordinary(payload["data"])
+        elif cmd in {"pause", "resume", "review"}:
+            job = call(db, "get", {"id": payload["id"]})
+            _ordinary(job["spec"]["data"])
+        return call(db, cmd, payload)
+
+    return checked
+
+
 def cli(db, args, call, staff):
     if len(args) == 1:
         cmd = args[0]
@@ -68,7 +86,10 @@ def cli(db, args, call, staff):
         if cmd in {"inbox", "manage"}:
             api = runpy.run_path(str(Path(__file__).with_name("management.py")))
             return api["manage"](
-                db, call, staff, {"action": "inbox"} if cmd == "inbox" else _input()
+                db,
+                _management_call(call),
+                staff,
+                {"action": "inbox"} if cmd == "inbox" else _input(),
             )
         if cmd == "reference":
             return runpy.run_path(str(Path(__file__).with_name("references.py")))[
@@ -81,6 +102,7 @@ def cli(db, args, call, staff):
         if cmd == "submit":
             spec = _input()
             data = spec["data"]
+            _ordinary(data)
             if "office_reference" in data:
                 request = data["office_reference"]
                 if not isinstance(request, dict) or set(request) != {
@@ -172,6 +194,7 @@ def cli(db, args, call, staff):
                 with db.transaction():
                     db.execute("SELECT pg_advisory_xact_lock(7208,1)")
                     job = call(db, "get", key)
+                    _ordinary(job["spec"]["data"])
                     note = job.get("feedback") or ""
                     if note.startswith("Superseded by "):
                         raise ValueError("superseded_job")
@@ -186,8 +209,9 @@ def cli(db, args, call, staff):
                         ):
                             raise ValueError("recipient_ack_required")
                     return call(db, cmd, key | payload)
+            job = call(db, "get", key)
+            _ordinary(job["spec"]["data"])
             if cmd == "review" and payload["accept"]:
-                job = call(db, "get", key)
                 spec = job["spec"]
                 if "office_profile" in spec["data"]:
                     name = staff["methods"]["verify"](spec["code"], spec["data"])

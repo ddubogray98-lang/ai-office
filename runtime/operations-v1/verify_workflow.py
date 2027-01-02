@@ -252,6 +252,21 @@ class Workflow(unittest.TestCase):
 
 
 class Duties(unittest.TestCase):
+    def test_interface_designer_and_legacy_stamps(self):
+        code = "05-08"
+        card = STAFF["prepare"](code, method="extension")
+        packet = card["packet"]
+        self.assertEqual(card["manager"], "05")
+        self.assertEqual(card["rights"], [])
+        self.assertEqual(packet["knowledge"]["reference_ids"], list(range(5801, 5806)))
+        self.assertEqual(packet["operation"]["steps"], packet["duty"]["operations"])
+        self.assertEqual(len(packet["operation"]["steps"]), 5)
+        self.assertEqual(card["office_method"]["version"], METHODS["CATALOG_SHA"])
+        legacy = METHODS["select"]("05-07", "extension")
+        self.assertEqual(legacy["version"], METHODS["VERSION"])
+        with self.assertRaisesRegex(ValueError, "wrong_operation"):
+            METHODS["verify"](code, {"office_method": dict(legacy, code=code)})
+
     def test_all_departments(self):
         self.assertEqual(set(CARDS), set(DUTIES))
         leaders = {code for code in DUTIES if "-" not in code}

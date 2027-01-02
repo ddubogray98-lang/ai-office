@@ -39,6 +39,22 @@ POLICY = (
 )
 
 
+def prompt_mode(prompt):
+    """Only a leading mode directive applies to the turn. Never scan task prose."""
+    first = prompt.lstrip("\ufeff \t\r\n").splitlines()[:1]
+    if not first:
+        return "normal"
+    line = " ".join(first[0].casefold().split())
+    modes = {"только чтение": "read", "без памяти": "off",
+             "read-only": "read", "read only": "read"}
+    for label, mode in modes.items():
+        if re.match(r"^\[" + re.escape(label) + r"\](?=$|[\s:.,!])", line):
+            return mode
+        if re.match(r"^(?:режим:? )?" + re.escape(label) + r"(?:$|:|[.!,;](?: |$))", line):
+            return mode
+    return "normal"
+
+
 async def exchange(calls):
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
@@ -160,9 +176,9 @@ def handle(data):
     dirty = STATE/f"dirty-{session_key}.json"
     muted = STATE/f"muted-{session_key}.json"
     if event=="UserPromptSubmit":
-        prompt = data.get("prompt","")
-        if re.search(r"ничего не (?:измен|меня|запис|фикс)|не (?:записывай|сохраняй|фиксируй|регистрируй|изменяй)|только чтение|без записи|read.only|do not (?:write|save|record)|\[без памяти\]",prompt,re.I):
-            save(muted,{"turn":sid,"all":"[без памяти]" in prompt.lower()})
+        mode = prompt_mode(data.get("prompt", ""))
+        if mode != "normal":
+            save(muted,{"turn":sid,"all":mode == "off"})
         else:
             muted.unlink(missing_ok=True)
         if load(dirty).get("reminded"):

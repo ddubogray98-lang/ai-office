@@ -53,6 +53,7 @@ class Upgrade(unittest.TestCase):
                     source=up.NEW,
                     target=up.TARGET,
                     before=self.before,
+                    preview=self.before,
                     after=self.after,
                 )
             )
@@ -76,6 +77,8 @@ class Upgrade(unittest.TestCase):
         )
         up.VERSION.write_text(up.NEW + "\n")
         self.start(patch.object(up, "idle"))
+        self.init_flow = self.start(patch.object(up, "init_flow"))
+        self.start(patch.object(up, "RC_HASH", up.BASELINE_HASH))
         self.workers = self.start(patch.object(up, "workers"))
         self.verify = self.start(patch.object(up, "verify"))
         self.start(patch.object(up, "pg_major", return_value="17"))
@@ -138,6 +141,24 @@ class Upgrade(unittest.TestCase):
         self.assertEqual(len(list(up.STORE.iterdir())), 1)
         self.assertEqual(self.workers.call_args_list, [call("stop"), call("start")])
         self.run_cmd("rollback")
+        self.assertEqual(up.VERSION.read_text().strip(), up.NEW)
+        up.inspect_release(self.before, self.after)
+
+    def test_preview_upgrade(self):
+        up.VERSION.write_text(up.PREVIEW + "\n")
+        self.run_cmd("plan")
+        self.init_flow.assert_not_called()
+        self.run_cmd("apply")
+        self.init_flow.assert_called_once()
+        self.assertEqual(up.VERSION.read_text().strip(), up.TARGET)
+        self.run_cmd("rollback")
+        self.assertEqual(up.VERSION.read_text().strip(), up.PREVIEW)
+        up.inspect_release(self.before, self.after)
+
+    def test_migration_failure(self):
+        self.init_flow.side_effect = RuntimeError("migration rejected")
+        with self.assertRaisesRegex(RuntimeError, "migration rejected"):
+            self.run_cmd("apply")
         self.assertEqual(up.VERSION.read_text().strip(), up.NEW)
         up.inspect_release(self.before, self.after)
 

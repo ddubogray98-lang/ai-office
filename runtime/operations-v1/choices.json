@@ -1219,5 +1219,21 @@
       "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
       "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
     ]
+  },
+  "05-08": {
+    "question": "Стоит ли вводить отдельный интерфейс?",
+    "options": [
+      "Сохранить текущий процесс",
+      "Адресное уведомление",
+      "Автоматическая обработка",
+      "Функциональный прототип"
+    ],
+    "tradeoff": "Частота решения, срок, ответственность и цена пропуска против затрат внимания.",
+    "switch": "Если действие не меняется, убрать поле. При пропуске срока проверить эскалацию.",
+    "test": "Сопоставить долю правильных действий среди всех подходящих случаев и время до результата.",
+    "sources": [
+      "https://www.gov.uk/government/publications/the-government-data-quality-framework/the-government-data-quality-framework",
+      "https://www.gov.uk/service-manual/user-research/start-by-learning-user-needs"
+    ]
   }
 }

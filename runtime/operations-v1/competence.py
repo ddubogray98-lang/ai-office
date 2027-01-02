@@ -124,7 +124,7 @@ def _load(approved):
     _require(all(isinstance(db[n], dict) for n in FILES[:-1]))
     codes = set(db["profiles"])
     _require(
-        len(codes) == 76
+        len(codes) == 77
         and all(db["profiles"][c]["code"] == c for c in codes)
         and set(db["choices"]) == codes
         and all(set(db[n]) <= codes for n in ("tech", "library", "practices")),

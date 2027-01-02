@@ -15,7 +15,7 @@ methods = json.loads((ROOT / "methods.json").read_bytes())
 
 class Knowledge(unittest.TestCase):
     def test_all_assignments(self):
-        self.assertEqual(len(profiles), 76)
+        self.assertEqual(len(profiles), 77)
         self.assertEqual(set(profiles), set(methods))
         self.assertEqual(set(profiles), set(kb["_ROLES"]))
         sources = set()
@@ -46,7 +46,7 @@ class Knowledge(unittest.TestCase):
                         ),
                         result,
                     )
-        self.assertEqual(len(sources), 164)
+        self.assertEqual(len(sources), 166)
 
     def test_professional_cases(self):
         for code, method, principle, guidance in (
@@ -108,8 +108,8 @@ class Knowledge(unittest.TestCase):
                     packet("04-04", "extension")
 
     def test_registry(self):
-        self.assertEqual(len(kb["_REFERENCES"]), 112)
-        for number in range(1, 113):
+        self.assertEqual(len(kb["_REFERENCES"]), 117)
+        for number in [*range(1, 113), *range(5801, 5806)]:
             roles = kb["roles_for_reference"](number)
             self.assertTrue(roles)
             for code in roles:

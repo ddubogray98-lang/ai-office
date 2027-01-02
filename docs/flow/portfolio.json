@@ -1,0 +1,31 @@
+{
+  "project": "sample-series",
+  "goal": "Verify the sample total",
+  "basis": "Synthetic training fixture",
+  "revision": "training-1",
+  "stages": [
+    {
+      "step": {
+        "key": "sum",
+        "code": "04-07",
+        "task": "Check the sum of the three synthetic values.",
+        "checks": [
+          "Give the sum and cite the series."
+        ],
+        "needs": [],
+        "read": [
+          "statistics"
+        ]
+      },
+      "criteria": [
+        {
+          "source": "statistics",
+          "field": "total",
+          "min": 15,
+          "max": 15
+        }
+      ],
+      "until": "2030-01-01T00:00:00Z"
+    }
+  ]
+}
